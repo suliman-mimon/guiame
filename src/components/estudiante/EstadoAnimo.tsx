@@ -7,11 +7,56 @@ import { useEffect, useState } from "react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 
+const COLORES_POR_ORDEN = [
+  {
+    fondo: "bg-emocion-feliz",
+    fondoSeleccionado: "bg-emocion-feliz-seleccionado",
+    borde: "border-emocion-feliz-borde/40",
+    bordeSeleccionado: "border-emocion-feliz-borde-seleccionado",
+    insignia: "bg-emocion-feliz-insignia",
+  },
+  {
+    fondo: "bg-emocion-triste",
+    fondoSeleccionado: "bg-emocion-triste-seleccionado",
+    borde: "border-emocion-triste-borde/40",
+    bordeSeleccionado: "border-emocion-triste-borde-seleccionado",
+    insignia: "bg-emocion-triste-insignia",
+  },
+  {
+    fondo: "bg-emocion-enfadado",
+    fondoSeleccionado: "bg-emocion-enfadado-seleccionado",
+    borde: "border-emocion-enfadado-borde/40",
+    bordeSeleccionado: "border-emocion-enfadado-borde-seleccionado",
+    insignia: "bg-emocion-enfadado-insignia",
+  },
+  {
+    fondo: "bg-emocion-sorprendido",
+    fondoSeleccionado: "bg-emocion-sorprendido-seleccionado",
+    borde: "border-emocion-sorprendido-borde/40",
+    bordeSeleccionado: "border-emocion-sorprendido-borde-seleccionado",
+    insignia: "bg-emocion-sorprendido-insignia",
+  },
+  {
+    fondo: "bg-emocion-asustado",
+    fondoSeleccionado: "bg-emocion-asustado-seleccionado",
+    borde: "border-emocion-asustado-borde/40",
+    bordeSeleccionado: "border-emocion-asustado-borde-seleccionado",
+    insignia: "bg-emocion-asustado-insignia",
+  },
+  {
+    fondo: "bg-emocion-tranquilo",
+    fondoSeleccionado: "bg-emocion-tranquilo-seleccionado",
+    borde: "border-emocion-tranquilo-borde/40",
+    bordeSeleccionado: "border-emocion-tranquilo-borde-seleccionado",
+    insignia: "bg-emocion-tranquilo-insignia",
+  },
+];
+
 function EmocionIcon({ orden }: { orden: number }) {
   return (
     <svg
       aria-hidden="true"
-      className="h-14 w-14 shrink-0 text-alumno-texto"
+      className="h-14 w-14 shrink-0 text-emocion-texto"
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
@@ -139,10 +184,12 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
   const emocionesVisibles = estadoAnimo?.emociones ?? [];
   const guardadaHoy = estadoAnimo?.guardada ?? null;
-  const emocionActiva = guardadaHoy?.emocionId ?? seleccionada;
+  const emocionActiva = seleccionada ?? guardadaHoy?.emocionId ?? null;
+  const hayCambioSinGuardar =
+    seleccionada !== null && seleccionada !== guardadaHoy?.emocionId;
 
   async function handleGuardar() {
-    if (seleccionada === null || guardadaHoy !== null || guardando) return;
+    if (!hayCambioSinGuardar || seleccionada === null || guardando) return;
     setGuardando(true);
     setErrorGuardado(null);
     try {
@@ -168,8 +215,8 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           Mi estado de ánimo
         </h1>
         <p className="mt-1.5 text-base font-medium text-alumno-texto-suave">
-          ¿Cómo te sientes ahora? Elige una cara. Solo puedes guardarla una vez
-          al día.
+          ¿Cómo te sientes ahora? Elige una cara. Puedes cambiarla y guardar de
+          nuevo; solo se conserva la última del día.
         </p>
       </header>
 
@@ -192,16 +239,17 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           </p>
         ) : emocionesVisibles.map((item) => {
           const isSelected = emocionActiva === item._id;
+          const colores = COLORES_POR_ORDEN[item.orden];
 
           return (
             <button
               aria-pressed={isSelected}
               className={`relative flex min-h-[168px] flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/30 ${
                 isSelected
-                  ? "border-4 border-alumno-primario bg-alumno-superficie-hecha shadow-md"
-                  : "border-2 border-alumno-borde-campo bg-alumno-superficie hover:scale-[1.01] hover:bg-alumno-superficie-hecha hover:shadow-sm"
+                  ? `border-4 ${colores?.bordeSeleccionado ?? "border-alumno-primario"} ${colores?.fondoSeleccionado ?? "bg-alumno-superficie-hecha"} shadow-md`
+                  : `border-2 ${colores?.borde ?? "border-alumno-borde-campo"} ${colores?.fondo ?? "bg-alumno-superficie"} hover:scale-[1.01] hover:shadow-sm`
               }`}
-              disabled={guardadaHoy !== null || guardando}
+              disabled={guardando}
               key={item._id}
               onClick={() => setSeleccionada(item._id)}
               type="button"
@@ -209,7 +257,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
               {isSelected && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-alumno-primario text-base font-extrabold text-alumno-sobre-primario"
+                  className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-base font-extrabold text-emocion-texto-insignia ${colores?.insignia ?? "bg-alumno-primario"}`}
                 >
                   ✓
                 </span>
@@ -217,7 +265,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
               <EmocionIcon orden={item.orden} />
 
-              <span className="text-xl font-extrabold text-alumno-texto">
+              <span className="text-xl font-extrabold text-emocion-texto">
                 {item.nombre}
               </span>
             </button>
@@ -242,13 +290,19 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
         <button
           className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-alumno-primario px-8 py-3 text-lg font-extrabold text-white transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/25 disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={seleccionada === null || guardadaHoy !== null || guardando}
+          disabled={!hayCambioSinGuardar || guardando}
           onClick={handleGuardar}
           type="button"
         >
           <span aria-hidden="true">✓</span>
           <span>
-            {guardando ? "Guardando…" : guardadaHoy !== null ? "Guardado" : "Guardar"}
+            {guardando
+              ? "Guardando…"
+              : guardadaHoy !== null && !hayCambioSinGuardar
+                ? "Guardado"
+                : guardadaHoy !== null
+                  ? "Guardar cambio"
+                  : "Guardar"}
           </span>
         </button>
       </footer>

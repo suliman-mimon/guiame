@@ -172,6 +172,40 @@ html[data-letra="muy_grande"] {
   --color-exito: #2f7a4f; /* derivado: confirmar con W3 */
   --color-exito-suave: #e6f4ec; /* derivado: confirmar con W3 */
 
+  /* Botones del selector de emociones: tonos aprobados para cada emoción */
+  --color-emocion-feliz: #FEF3C7;
+  --color-emocion-feliz-seleccionado: #FDE68A;
+  --color-emocion-feliz-borde: #D97706;
+  --color-emocion-feliz-borde-seleccionado: #B45309;
+  --color-emocion-feliz-insignia: #B45309;
+  --color-emocion-triste: #DBEAFE;
+  --color-emocion-triste-seleccionado: #BFDBFE;
+  --color-emocion-triste-borde: #2563EB;
+  --color-emocion-triste-borde-seleccionado: #1D4ED8;
+  --color-emocion-triste-insignia: #1D4ED8;
+  --color-emocion-enfadado: #FEE2E2;
+  --color-emocion-enfadado-seleccionado: #FECACA;
+  --color-emocion-enfadado-borde: #DC2626;
+  --color-emocion-enfadado-borde-seleccionado: #B91C1C;
+  --color-emocion-enfadado-insignia: #B91C1C;
+  --color-emocion-sorprendido: #FFEDD5;
+  --color-emocion-sorprendido-seleccionado: #FED7AA;
+  --color-emocion-sorprendido-borde: #EA580C;
+  --color-emocion-sorprendido-borde-seleccionado: #C2410C;
+  --color-emocion-sorprendido-insignia: #C2410C;
+  --color-emocion-asustado: #F3E8FF;
+  --color-emocion-asustado-seleccionado: #E9D5FF;
+  --color-emocion-asustado-borde: #9333EA;
+  --color-emocion-asustado-borde-seleccionado: #7E22CE;
+  --color-emocion-asustado-insignia: #7E22CE;
+  --color-emocion-tranquilo: #DCFCE7;
+  --color-emocion-tranquilo-seleccionado: #BBF7D0;
+  --color-emocion-tranquilo-borde: #16A34A;
+  --color-emocion-tranquilo-borde-seleccionado: #15803D;
+  --color-emocion-tranquilo-insignia: #15803D;
+  --color-emocion-texto: #111827;
+  --color-emocion-texto-insignia: #ffffff;
+
   /* Formas */
   --radius-tarjeta: 14px;
   --radius-boton: 10px;
