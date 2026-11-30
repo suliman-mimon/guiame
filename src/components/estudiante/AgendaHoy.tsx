@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import CelebrationOverlay from "@/components/estudiante/CelebrationOverlay";
+import NuevaTarea from "@/components/estudiante/NuevaTarea";
 import { usePictogramas } from "@/components/estudiante/pictogramas";
 import { useTema } from "@/components/TemaProvider";
 
@@ -130,6 +131,11 @@ export default function AgendaHoy({
     api.realizaciones.miAgenda,
     isAuthenticated ? { inicio, fin } : "skip",
   );
+  const configuracion = useQuery(
+    api.configuracionesVisuales.miConfiguracion,
+    isAuthenticated ? {} : "skip",
+  );
+  const [mostrarNuevaTarea, setMostrarNuevaTarea] = useState(false);
   const startMutation = useMutation(api.realizaciones.empezar);
   // Por la tarde se abre directamente la tarde.
   const [period, setPeriod] = useState<Period>(() =>
@@ -257,8 +263,33 @@ export default function AgendaHoy({
     );
   }
 
+  if (configuracion?.permiteCrearTareas && mostrarNuevaTarea) {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto p-1">
+        <NuevaTarea
+          fechaInicial={fecha}
+          onCancelar={() => setMostrarNuevaTarea(false)}
+          onCreada={(dia, hora) => {
+            setFecha(dia);
+            setPeriod(hora < "14:00" ? "morning" : "afternoon");
+            setMostrarNuevaTarea(false);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {configuracion?.permiteCrearTareas && (
+        <button
+          className="mb-2 min-h-12 shrink-0 self-end rounded-xl bg-alumno-primario px-4 font-bold text-alumno-sobre-primario"
+          onClick={() => setMostrarNuevaTarea(true)}
+          type="button"
+        >
+          Nueva tarea
+        </button>
+      )}
       <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
         <button
           aria-label="Ver el día anterior"
