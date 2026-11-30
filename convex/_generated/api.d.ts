@@ -20,6 +20,7 @@ import type * as lib_auth from "../lib/auth.js";
 import type * as panel from "../panel.js";
 import type * as realizaciones from "../realizaciones.js";
 import type * as seed from "../seed.js";
+import type * as tareasAlumno from "../tareasAlumno.js";
 import type * as users from "../users.js";
 
 import type {
@@ -41,6 +42,7 @@ declare const fullApi: ApiFromModules<{
   panel: typeof panel;
   realizaciones: typeof realizaciones;
   seed: typeof seed;
+  tareasAlumno: typeof tareasAlumno;
   users: typeof users;
 }>;
 
