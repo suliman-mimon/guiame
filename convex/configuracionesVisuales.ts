@@ -232,3 +232,43 @@ export const actualizar = mutation({
     return aCampos(actualizado!);
   },
 });
+
+// GM-37 · «Mis colores»: el propio alumno cambia su paleta y su tamaño de
+// letra (HU-07), pero solo si el tutor le ha dado el permiso
+// permiteCambiarColores (HU-08, GM-48). El estudianteId sale de la sesión,
+// así que nadie puede cambiar la configuración de otro alumno, y solo se
+// pueden tocar estos dos campos: formatos y permisos siguen siendo del tutor.
+export const actualizarMisColores = mutation({
+  args: {
+    paletaColor: v.optional(paletaColorValidator),
+    escalaLetra: v.optional(escalaLetraValidator),
+  },
+  returns: configuracionVisualValidator,
+  handler: async (ctx, args) => {
+    const estudiante = await requireSelfEstudiante(ctx);
+
+    const existente = await ctx.db
+      .query("configuracionesVisuales")
+      .withIndex("by_estudiante", (q) => q.eq("estudianteId", estudiante._id))
+      .unique();
+
+    if (existente === null) {
+      throw new Error(
+        "Todavía no tienes configuración: pídele a tu tutor o tutora que la cree",
+      );
+    }
+    if (!existente.permiteCambiarColores) {
+      throw new Error(
+        "No autorizado: tu tutor o tutora no te ha dado permiso para cambiar los colores",
+      );
+    }
+
+    const cambios: Partial<Pick<Doc<"configuracionesVisuales">, "paletaColor" | "escalaLetra">> = {};
+    if (args.paletaColor !== undefined) cambios.paletaColor = args.paletaColor;
+    if (args.escalaLetra !== undefined) cambios.escalaLetra = args.escalaLetra;
+
+    await ctx.db.patch("configuracionesVisuales", existente._id, cambios);
+    const actualizado = await ctx.db.get("configuracionesVisuales", existente._id);
+    return aCampos(actualizado!);
+  },
+});
