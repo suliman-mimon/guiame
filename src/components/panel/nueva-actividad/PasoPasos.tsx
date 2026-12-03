@@ -10,18 +10,11 @@ import { IconoMas } from "../Iconos";
 // tiene su texto y UN formato, elegido con un botón propio (pictograma, vídeo o
 // audio), como pidió la profesora. Los archivos de vídeo y audio se suben con GM-12.
 
-// Vídeo y audio necesitan subir el archivo a Convex (GM-12, P2), que aún no
-// está. Hasta entonces cada paso lleva su pictograma y no salen los botones de
-// formato, para no ofrecer algo que no se guarda (riesgo R02).
-const SUBIDA_DE_ARCHIVOS = false;
-
-const MEDIOS: { valor: MedioDePaso; texto: string }[] = (
-  [
-    { valor: "pictograma", texto: "Pictograma" },
-    { valor: "video", texto: "Vídeo" },
-    { valor: "audio", texto: "Audio" },
-  ] as const
-).filter((m) => SUBIDA_DE_ARCHIVOS || m.valor === "pictograma");
+const MEDIOS: { valor: MedioDePaso; texto: string }[] = [
+  { valor: "pictograma", texto: "Pictograma" },
+  { valor: "video", texto: "Vídeo" },
+  { valor: "audio", texto: "Audio" },
+];
 
 const ACEPTA: Record<Exclude<MedioDePaso, "pictograma">, string> = {
   video: "video/mp4",
@@ -124,7 +117,7 @@ export default function PasoPasos({
                 )}
 
                 <div className="flex flex-wrap items-center gap-3 rounded-boton bg-panel-fondo p-3">
-                  {paso.medio === "pictograma" ? (
+                  {
                     <>
                       {pictograma ? (
                         <>
@@ -143,11 +136,12 @@ export default function PasoPasos({
                         <span className="sr-only"> del paso {numero}</span>
                       </button>
                     </>
-                  ) : (
+                  }
+                  {paso.medio !== "pictograma" && (
                     <>
                       <span className="flex-1">
                         {paso.archivo
-                          ? `${paso.archivo.nombre} · ${tamanoLegible(paso.archivo.tamano)}`
+                          ? `${paso.archivo.name} · ${tamanoLegible(paso.archivo.size)}`
                           : `Sin ${paso.medio === "video" ? "vídeo" : "audio"}`}
                       </span>
                       <label className="flex min-h-11 cursor-pointer items-center rounded-boton border-2 border-panel-primario px-4 font-bold text-panel-primario hover:bg-panel-primario-suave has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-panel-primario">
@@ -158,7 +152,7 @@ export default function PasoPasos({
                           className="sr-only"
                           onChange={(e) => {
                             const f = e.target.files?.[0];
-                            if (f) cambiarPaso(paso.id, { archivo: { nombre: f.name, tamano: f.size } });
+                            if (f) cambiarPaso(paso.id, { archivo: f });
                           }}
                         />
                       </label>

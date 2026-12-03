@@ -18,7 +18,7 @@ import {
 // horario, no se comparará consigo mismo", así que la propia realización
 // que se está reprogramando se descarta del conjunto antes de comparar.
 // asignar nunca lo pasa, porque siempre crea realizaciones nuevas.
-async function cargarHorarioActivoDelEstudiante(
+export async function cargarHorarioActivoDelEstudiante(
   ctx: MutationCtx,
   estudianteId: Id<"estudiantes">,
   excluirRealizacionId?: Id<"realizaciones">,
@@ -49,7 +49,7 @@ async function cargarHorarioActivoDelEstudiante(
   return horario;
 }
 
-function seSolapan(
+export function seSolapan(
   a: { fInicioProgramada: number; fFinProgramada: number },
   b: { fInicioProgramada: number; fFinProgramada: number },
 ): boolean {
@@ -223,6 +223,29 @@ export const cancelar = mutation({
       }
     }
 
+    return null;
+  },
+});
+
+// Acción de una fila de la agenda: no cancela otras citas de la plantilla.
+export const cancelarCita = mutation({
+  args: { realizacionId: v.id("realizaciones") },
+  returns: v.null(),
+  handler: async (ctx, { realizacionId }) => {
+    const current = await requireTutorOrAdmin(ctx);
+    const cita = await ctx.db.get("realizaciones", realizacionId);
+    if (!cita || !("actividadId" in cita)) {
+      throw new Error("La asignación no existe");
+    }
+    await requireVeAlEstudianteOrAdmin(ctx, cita.estudianteId);
+    const actividad = await ctx.db.get("actividades", cita.actividadId);
+    if (!actividad || (!current.esAdministrador && actividad.creadoPor !== current.userId)) {
+      throw new Error("No tienes permiso para cancelar esta asignación");
+    }
+    if (cita.hFinReal !== undefined) {
+      throw new Error("No se puede cancelar una actividad completada");
+    }
+    await ctx.db.patch("realizaciones", realizacionId, { cancelada: true });
     return null;
   },
 });

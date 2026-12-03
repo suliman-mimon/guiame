@@ -210,6 +210,7 @@ export const agendaDeEstudiante = query({
         v.object({
           id: v.id("realizaciones"),
           actividadId: v.id("actividades"),
+          gestionable: v.boolean(),
           titulo: v.string(),
           fInicioProgramada: v.number(),
           fFinProgramada: v.number(),
@@ -225,7 +226,9 @@ export const agendaDeEstudiante = query({
   handler: async (ctx, args) => {
     const estudianteId = ctx.db.normalizeId("estudiantes", args.estudianteId);
     if (estudianteId === null) return null;
+    let current;
     try {
+      current = await requireTutorOrAdmin(ctx);
       await requireVeAlEstudianteOrAdmin(ctx, estudianteId);
     } catch {
       return null;
@@ -249,6 +252,7 @@ export const agendaDeEstudiante = query({
       actividades.push({
         id: realizacion._id,
         actividadId: actividad._id,
+        gestionable: current.esAdministrador || actividad.creadoPor === current.userId,
         titulo: actividad.titulo,
         fInicioProgramada: realizacion.fInicioProgramada,
         fFinProgramada: realizacion.fFinProgramada,
