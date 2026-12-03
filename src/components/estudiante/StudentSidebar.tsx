@@ -9,7 +9,7 @@ const navigation = [
   { href: "/hoy", label: "Hoy", icon: "sun" },
   { href: "/hoy/semana", label: "Mi semana", icon: "calendar" },
   { href: "/hoy/animo", label: "Mi estado de ánimo", icon: "smile" },
-  { label: "Mis colores", icon: "palette" },
+  { href: "/hoy/colores", label: "Mis colores", icon: "palette" },
 ] as const;
 
 type IconName = (typeof navigation)[number]["icon"] | "calendarCheck";
@@ -69,6 +69,9 @@ export default function StudentSidebar() {
   );
   const permiteVerSemana =
     config === undefined ? false : (config?.permiteVerSemana ?? true);
+  // GM-37: «Mis colores» solo aparece si el tutor lo permite (GM-48).
+  const permiteCambiarColores =
+    config === undefined ? false : (config?.permiteCambiarColores ?? false);
 
   const permiteDecirComoSeSiente =
   config === undefined ? false : (config?.permiteDecirComoSeSiente ?? true);
@@ -91,29 +94,9 @@ export default function StudentSidebar() {
       <nav aria-label="Navegación del estudiante">
         <ul className="flex flex-col gap-2">
           {navigation.map((item) => {
-            if ("href" in item && item.href === "/hoy/semana" && !permiteVerSemana) {
-              return null;
-            }
-            if ("href" in item && item.href === "/hoy/animo" && !permiteDecirComoSeSiente) {
-              return null;
-            }
-
-            if (!("href" in item)) {
-              return (
-                <li key={item.label}>
-                  <button
-                    className="flex min-h-[92px] w-full cursor-not-allowed flex-col items-center justify-center gap-2 rounded-2xl border-l-4 border-transparent px-2 py-3 text-center text-base font-bold leading-tight text-alumno-texto-apagado opacity-60"
-                    disabled
-                    type="button"
-                  >
-                    <span className="[&>svg]:h-8 [&>svg]:w-8">
-                      <Icon name={item.icon} />
-                    </span>
-                    <span>{item.label}</span>
-                  </button>
-                </li>
-              );
-            }
+            if (item.href === "/hoy/semana" && !permiteVerSemana) return null;
+            if (item.href === "/hoy/animo" && !permiteDecirComoSeSiente) return null;
+            if (item.href === "/hoy/colores" && !permiteCambiarColores) return null;
 
             const active =
               item.href === "/hoy"
