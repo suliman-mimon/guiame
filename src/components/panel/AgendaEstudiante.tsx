@@ -62,6 +62,7 @@ export default function AgendaEstudiante({
   setFecha,
   agenda,
   emocionDeHoy,
+  acciones,
 }: {
   estudiante: EstudianteResumen;
   /** Día que se está viendo, "YYYY-MM-DD". */
@@ -70,6 +71,7 @@ export default function AgendaEstudiante({
   /** Actividades de ese día; undefined mientras llegan del servidor. */
   agenda: ActividadDeAgenda[] | undefined;
   emocionDeHoy: EstadoEmocional | null;
+  acciones?: (actividad: ActividadDeAgenda) => React.ReactNode;
 }) {
   const hoy = hoyEnMadrid();
   const [franja, setFranja] = useState<"manana" | "tarde">(
@@ -217,6 +219,7 @@ export default function AgendaEstudiante({
                 </p>
               </div>
               <Estado actividad={a} />
+              {acciones?.(a)}
             </li>
           ))}
         </ol>
