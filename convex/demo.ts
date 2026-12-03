@@ -113,6 +113,19 @@ const PLAN: Array<Array<[titulo: string, desde: number, hasta: number, estado: E
     ["Taller de cocina", 60, 115, "pendiente"],
     ["Comedor", 130, 190, "pendiente"],
   ],
+  [
+    ["Entrar a clase", -150, -120, "hecha"],
+    ["Asamblea", -110, -80, "hecha"],
+    ["Música", 45, 90, "pendiente"],
+    ["Comedor", 120, 180, "pendiente"],
+  ],
+  [
+    ["Entrar a clase", -150, -120, "hecha"],
+    ["Asamblea", -110, -80, "hecha"],
+    ["Logopedia", 45, 90, "pendiente"],
+    ["Comedor", 120, 180, "pendiente"],
+    ["Ir al autobús", 300, 330, "pendiente"],
+  ],
 ];
 
 export const prepararDia = internalMutation({
