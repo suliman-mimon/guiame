@@ -10,7 +10,7 @@ const navigation = [
   { href: "/hoy", label: "Hoy", icon: "sun" },
   { href: "/hoy/semana", label: "Mi semana", icon: "calendar" },
   { href: "/hoy/animo", label: "Mi estado de ánimo", icon: "smile" },
-  { href: "/hoy/colores", label: "Mis colores", icon: "palette" },
+  { href: "/hoy/colores", label: "Preferencias", icon: "palette" },
 ] as const;
 
 type IconName = (typeof navigation)[number]["icon"] | "calendarCheck" | "salir";
@@ -91,7 +91,7 @@ export default function StudentSidebar() {
   config === undefined ? false : (config?.permiteDecirComoSeSiente ?? true);
 
   return (
-    <aside className="flex h-full min-h-0 w-[198px] shrink-0 flex-col overflow-y-auto bg-alumno-lateral px-3 py-5">
+    <aside className="flex h-full min-h-0 w-[84px] shrink-0 flex-col overflow-y-auto bg-alumno-lateral px-1.5 py-3 sm:w-[198px] sm:px-3 sm:py-5">
       <Link
         aria-label="GuiaMe, ir a Hoy"
         className="mb-7 flex min-h-12 items-center justify-center gap-3 px-2"
@@ -100,7 +100,7 @@ export default function StudentSidebar() {
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-alumno-primario text-alumno-sobre-primario">
           <Icon name="calendarCheck" />
         </span>
-        <span className="text-2xl font-bold tracking-tight text-alumno-primario">
+        <span className="hidden text-2xl font-bold tracking-tight text-alumno-primario sm:block">
           GuiaMe
         </span>
       </Link>
@@ -120,8 +120,9 @@ export default function StudentSidebar() {
             return (
               <li key={item.href}>
                 <Link
+                  aria-label={item.label}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border-l-4 px-2 py-3 text-center text-base font-bold leading-tight transition-colors ${
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border-l-4 px-0.5 py-2 text-center text-xs sm:min-h-[92px] sm:gap-2 sm:px-2 sm:py-3 sm:text-base font-bold leading-tight transition-colors ${
                     active
                       ? "border-alumno-acento bg-alumno-primario text-alumno-sobre-primario"
                       : "border-transparent text-alumno-texto-secundario hover:bg-alumno-superficie-hecha"
@@ -131,7 +132,10 @@ export default function StudentSidebar() {
                   <span className="[&>svg]:h-8 [&>svg]:w-8">
                     <Icon name={item.icon} />
                   </span>
-                  <span>{item.label}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
+                  <span className="sm:hidden" aria-hidden="true">
+                    {item.href === "/hoy/colores" ? "Ajustes" : item.href === "/hoy/animo" ? "Ánimo" : item.href === "/hoy/semana" ? "Semana" : item.label}
+                  </span>
                 </Link>
               </li>
             );
@@ -140,7 +144,7 @@ export default function StudentSidebar() {
       </nav>
 
       <div className="mt-auto flex flex-col gap-3">
-        <p className="px-2 text-center text-sm leading-snug text-alumno-texto-secundario">
+        <p className="hidden px-2 text-center text-sm leading-snug text-alumno-texto-secundario sm:block">
           CEE Fundación Purísima Concepción
         </p>
         <button
@@ -149,7 +153,7 @@ export default function StudentSidebar() {
           type="button"
         >
           <Icon name="salir" />
-          Cerrar sesión
+          <span className="sr-only sm:not-sr-only">Cerrar sesión</span>
         </button>
       </div>
     </aside>
