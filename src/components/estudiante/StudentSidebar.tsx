@@ -91,7 +91,7 @@ export default function StudentSidebar() {
   config === undefined ? false : (config?.permiteDecirComoSeSiente ?? true);
 
   return (
-    <aside className="flex h-full w-[198px] shrink-0 flex-col bg-alumno-lateral px-3 py-5">
+    <aside className="flex h-full min-h-0 w-[198px] shrink-0 flex-col overflow-y-auto bg-alumno-lateral px-3 py-5">
       <Link
         aria-label="GuiaMe, ir a Hoy"
         className="mb-7 flex min-h-12 items-center justify-center gap-3 px-2"

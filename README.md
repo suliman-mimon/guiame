@@ -6,7 +6,7 @@ de Proyectos, Universidad de Granada, curso 2026-2027.
 
 ## Estado actual
 
-Versión entregada al final del Sprint 2 (27 de noviembre de 2026). En `main`:
+Estado del código integrado tras el Sprint 2. La validación funcional conjunta en producción queda pendiente.
 
 - **Acceso**: login único con el diseño de Figma (GM-27) y redirección por
   rol (GM-06): el alumnado va a `/hoy` y los profesionales a `/panel`.
@@ -15,16 +15,15 @@ Versión entregada al final del Sprint 2 (27 de noviembre de 2026). En `main`:
   de cada estudiante en tiempo real (GM-16, GM-22); el asistente «Nueva
   actividad» con pasos, pictogramas de ARASAAC y aviso de solapamientos
   (GM-07, GM-23 a GM-25, GM-47); y los ajustes de paleta, letra y formatos
-  de cada alumno (GM-34 a GM-36).
-- **App del alumno**: «Hoy» con Empiezo y Termino, la vista paso a paso,
-  «¡Muy bien!» y «Mi semana», con la paleta y la letra que elige el tutor
-  (GM-28 a GM-32, GM-35).
-- **Datos de demostración** listos con dos comandos (ver más abajo).
-
-Queda para la iteración 3: el estado de ánimo del alumno (PR #30), sus
-tareas propias (PR #24 y #25), los permisos del alumno en Ajustes (PR #31,
-pendiente de revisión), editar una actividad desde el panel y subir vídeo o
-audio a los pasos (el servidor ya los admite: GM-11 y GM-12).
+  de cada alumno (GM-34 a GM-36). Desde la agenda se puede editar el contenido
+  compartido de una actividad o reprogramar o cancelar una cita concreta (GM-11).
+  Al crear una actividad se puede adjuntar MP4 o MP3 a los pasos; la edición
+  conserva los adjuntos, pero no permite añadirlos ni sustituirlos (GM-12).
+- **App del alumno**: «Hoy», vista paso a paso, celebración y «Mi semana»
+  (GM-28 a GM-32). Según los permisos del tutor (GM-48), el alumno puede
+  elegir paleta y letra (GM-37), registrar una sola emoción al día sin poder
+  cambiarla después (GM-33) y crear tareas propias sin solapamientos (GM-49).
+- **Datos de demostración**: Aula 3, seis alumnos y 25 citas (GM-14).
 
 La Propuesta Técnica y el Manual de Coordinación se mantienen en la entrega
 académica del equipo. El
@@ -132,37 +131,35 @@ npx convex run accounts:createTutor \
 
 ### Datos de demostración
 
-En un deployment de desarrollo vacío, dos pasos, en este orden:
+En un deployment de desarrollo vacío, ejecuta el seed. El segundo comando es opcional: úsalo solo si quieres regenerar la agenda alrededor de la hora actual.
 
 ```sh
-npx convex run seed:seedDemoData   # una sola vez: cuentas, clase y emociones
-npx convex run demo:prepararDia    # antes de cada demo o ensayo
+npx convex run seed:seedDemoData
+npx convex run demo:prepararDia   # opcional; sustituye citas en su ventana de demo
 ```
 
-- `seed:seedDemoData` crea una tutora, 4 estudiantes, una clase ("Aula 3")
-  con sus matrículas y el catálogo de 6 emociones. Solo se ejecuta una vez
-  por deployment, porque las cuentas no se pueden crear dos veces.
+- `seed:seedDemoData` crea Aula 3, una tutora, seis estudiantes, diez
+  actividades y 25 citas del 30 de noviembre al 4 de diciembre de 2026.
+  El viernes se reserva el tramo 11:30–12:30 para asignar en directo.
+  No es un comando de actualización para un entorno ya poblado.
 - `demo:prepararDia` carga el catálogo de pictogramas de ARASAAC y deja la
   agenda de hoy como la de un día real de cole. Hay actividades hechas, una
-  en curso, un retraso de Pablo en Logopedia y un hueco libre en la agenda
-  de Lucía para crear una actividad en directo. Las horas se calculan desde
-  el momento en que se ejecuta, así que hay que lanzarlo justo antes de la
-  demo. Se puede repetir: cancela lo que hubiera en las 12 horas de antes y
-  de después, y vuelve a crear el día.
+  en curso y otras pendientes. Cancela las citas existentes de los alumnos
+  del aula seleccionada cuyo inicio cae dentro de la ventana de ±12 horas
+  y crea otras con horarios relativos. No lo ejecutes si quieres conservar
+  las citas y el hueco del escenario fijo.
 
 Con `--prod` al final, los dos comandos van contra producción. Las previews
 de Vercel hacen los dos pasos solas (`demo:sembrarTodo`, con `--preview-run`
 en `vercel.json`), porque cada una nace con su propio deployment de Convex
 vacío.
 
-| Cuenta | Usuario | Contraseña |
-| --- | --- | --- |
-| Tutora | `marta.ruiz@centro-demo.es` | `Demo1234!` |
-| Estudiantes | `lucia`, `pablo`, `ana`, `javier` | `Demo1234!` |
+| Cuenta de demo | Usuario |
+| --- | --- |
+| Tutora | `marta.ruiz@centro-demo.es` |
+| Estudiantes | `lucia`, `daniel`, `aitana`, `hugo`, `sara`, `mateo` |
 
-Las actividades y los estados emocionales son contenido de ejemplo
-provisional; se sustituyen cuando llegue el contenido real de Ignacio sin
-tocar la estructura del seed.
+Estas cuentas son solo para la demo. Pide las credenciales al equipo.
 
 ## Despliegue
 
