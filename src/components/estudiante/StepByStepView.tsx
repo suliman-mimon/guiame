@@ -376,12 +376,13 @@ export default function StepByStepView({
           aria-valuemin={1}
           aria-valuemax={totalSteps}
           aria-valuenow={stepNumber}
+          aria-valuetext={`Paso ${stepNumber} de ${totalSteps}`}
         >
           {Array.from({ length: totalSteps }, (_, index) => (
             <span
               aria-hidden="true"
-              className={`h-2.5 rounded-full ${
-                index < stepNumber ? "bg-alumno-primario" : "bg-alumno-borde"
+              className={`h-4 rounded-full border sm:h-5 ${
+                index < stepNumber ? "border-alumno-primario bg-alumno-primario" : "border-alumno-borde-campo bg-alumno-superficie"
               }`}
               key={index}
             />
