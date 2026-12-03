@@ -1,15 +1,9 @@
 # Trazabilidad del Sprint 2
 
-Corte del 26 de noviembre de 2026. Fuente de requisitos: Propuesta Técnica de
-la Iteración 1, §4.c y §5.d, y plan de Yusuf del 22 de noviembre. El estado
-indica el alcance funcional completo. Comprobar tipos o ejecutar un handler
-con datos simulados aporta evidencia parcial. La aceptación del centro
-queda para la revisión del sprint. Los PR #13 y #15 aportan backend a
-`main`. El PR #23 incorporó a `main` la redirección y configuración del
-#7 y #14. El equipo decidió cerrar sin fusionar #17 y #19 y dejar #20
-como borrador. Esas decisiones de revisión conservan el código en sus ramas. GM-29
-pertenece a Daniele y se revisa por separado. Suliman es responsable
-de los cambios estructurales del esquema.
+Actualizado tras la integración de GM-14 (#20) el 3 de diciembre de 2026.
+Fuentes: Propuesta Técnica de la Iteración 1, §4.c y §5.d, y plan de Yusuf
+del 22 de noviembre. «Integrado» indica código en `main`, no aceptación
+por el centro. La validación funcional conjunta en producción está pendiente.
 
 | Requisito | Historia de usuario | Pantalla | Función backend | Estado | Evidencia |
 | --- | --- | --- | --- | --- | --- |
@@ -17,15 +11,15 @@ de los cambios estructurales del esquema.
 | RF1.2 | Alumno consulta su semana | Mi semana | `realizaciones.listarAgenda` | En desarrollo | PR #13 acepta rangos. Falta probar pantalla y permiso |
 | RF1.3 | Alumno sigue los pasos | 3a–3c | `realizaciones.obtenerDetalle` | En desarrollo | PR #13 devuelve pasos |
 | RF2.1 | Tutor crea una actividad | W4a | `actividades.crear` | En desarrollo | Backend en main. W4 conectado en la rama GM-15-16-panel-conectado |
-| RF2.2 | Tutor modifica una actividad y su horario | W3 / W4 | `actividades.modificar`, `realizaciones.reprogramar` | En desarrollo | PR #15 integrado en main. Pendiente prueba del flujo en pantalla |
-| RF2.3 | Tutor cancela una asignación | W3 | `realizaciones.cancelar` | En desarrollo | PR #13 cubre la mutación |
+| RF2.2 | Tutor modifica una actividad y su horario | W3 | `actividades.modificar`, `realizaciones.reprogramar` | Integrado | #34: edición del contenido compartido y reprogramación de una cita |
+| RF2.3 | Tutor cancela una asignación | W3 | `realizaciones.cancelarCita` | Integrado | #34: cancela solo la cita seleccionada |
 | RF2.4 | Tutor elige un pictograma | W4a | `actividades.crear`, catálogo `imagenes` | En desarrollo | GM-14 puebla el catálogo. W4 usa un catálogo de prueba |
 | RF2.5 | Tutor asigna una actividad a alumnos | W4c | `realizaciones.asignar` | En desarrollo | Backend en main. W4 real en GM-15-16-panel-conectado, pendiente de validación |
 | RF2.6 | Tutor recibe aviso de colisión horaria | W4c | `realizaciones.asignar` | En desarrollo | PR #13 valida intervalos. Pendiente de prueba con el asistente real |
 | RF2.7 | Tutor prepara pasos comprensibles | W4b | `actividades.crear` | En desarrollo | PR #13 y pasos en el asistente de prueba |
 | RF3.1 | Alumno pulsa Empiezo | Hoy | `realizaciones.empezar` | En desarrollo | PR #13 guarda la hora. GM-29 separado de GM-49. Prueba de handler en memoria; pendiente coordinación con Daniele y Convex real |
 | RF3.2 | Alumno pulsa Termino | Hoy | `realizaciones.terminar` | En desarrollo | PR #13 exige inicio y guarda fin. GM-29 separado de GM-49. Prueba de handler en memoria; pendiente coordinación con Daniele y Convex real |
-| RF3.3 | Alumno registra cómo se siente ese día | Mi estado de ánimo | Tabla `estadosEmocionales` | En desarrollo | Esquema y catálogo. Falta validar el registro diario |
+| RF3.3 | Alumno registra cómo se siente ese día | Mi estado de ánimo | `estadosEmocionales.registrar` | Integrado | #30: Convex rechaza el segundo registro del día |
 | RF3.4 | Tutor consulta la emoción registrada | W3 | Tabla `estadosEmocionales` | En desarrollo | Sin consulta conectada a W3 |
 | RF4.1 | Tutor elige la paleta | W5 / Hoy | `configuracionesVisuales.obtener/actualizar` | En desarrollo | Backend integrado mediante #23. Pendiente de comprobar el cambio en la tablet |
 | RF4.2 | Tutor ajusta el tamaño de letra | W5 / Hoy | `configuracionesVisuales.obtener/actualizar` | En desarrollo | Backend integrado mediante #23. Pendiente de comprobar la pantalla |
@@ -41,7 +35,7 @@ de los cambios estructurales del esquema.
 | RF7.1 | Administrador crea una clase | Administración | Tabla `clases` | No iniciado | Esquema y seed. Sin flujo administrativo |
 | RF7.2 | Administrador matricula al alumno | Administración | Tabla `matriculas` | No iniciado | Esquema y seed. Sin flujo administrativo |
 | RF7.3 | Administrador asigna tutor a una clase | Administración | Tabla `supervisiones` | No iniciado | Esquema y seed. Sin flujo administrativo |
-| GM-49, sin RF asignado | Alumno autorizado crea una tarea propia | Hoy | `tareasAlumno.crear`, `configuracionesVisuales.miConfiguracion` | Implementado, pendiente de aprobación y prueba real | 7 pruebas locales con datos en memoria. Modelo en #24, solicitado en borrador; backend y formulario en #25. Aplazado hasta después de la demo por congelación del esquema. El montaje depende de GM-29 |
+| GM-49, sin RF asignado | Alumno autorizado crea una tarea propia | Hoy | `tareasAlumno.crear`, `configuracionesVisuales.miConfiguracion` | Integrado | #25: modelo, backend y formulario conectados a Hoy. 7 pruebas locales con datos en memoria; falta la validación en producción |
 
 ## Cambios propuestos para la siguiente Propuesta Técnica
 
