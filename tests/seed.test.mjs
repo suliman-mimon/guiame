@@ -68,17 +68,17 @@ test("seed: seis perfiles, Aula 3, supervisión, pasos y 25 sesiones sin solapam
       const actividad = tabla("actividades").find(a => a._id === r.actividadId);
       assert.ok(tabla("pasos").some(p => p.actividadId === actividad._id));
       assert.ok(tabla("imagenes").some(p => p._id === actividad.imagenId && p.arasaacId));
-      if (fecha >= "2026-11-26" && estudianteIds.slice(0, 2).includes(estudianteId)) {
+      if (fecha >= "2026-12-03" && estudianteIds.slice(0, 2).includes(estudianteId)) {
         const inicioTaller = Date.parse(fecha + "T11:30:00+01:00");
         const finTaller = Date.parse(fecha + "T12:30:00+01:00");
         assert.ok(r.fFinProgramada <= inicioTaller || r.fInicioProgramada >= finTaller);
       }
     }
   }
-  assert.deepEqual([...fechas].sort(), ["23", "24", "25", "26", "27"].map(dia => "2026-11-" + dia));
+  assert.deepEqual([...fechas].sort(), ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]);
   const hugo = estudianteIds[3];
   assert.ok(tabla("realizaciones").some(r => r.estudianteId === hugo &&
-    r.fInicioProgramada === Date.parse("2026-11-27T10:30:00+01:00") && r.hInicioReal === undefined));
+    r.fInicioProgramada === Date.parse("2026-12-04T10:30:00+01:00") && r.hInicioReal === undefined));
   assert.ok(tabla("realizaciones").some(r => r.hInicioReal !== undefined && r.hFinReal === undefined));
   assert.ok(tabla("realizaciones").some(r => r.hFinReal !== undefined));
 

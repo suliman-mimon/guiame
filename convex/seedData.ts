@@ -62,25 +62,26 @@ type Sesion = [
 // 11:30–12:30 del viernes queda libre para crear y asignar el taller en directo.
 // El jueves sirve para ensayar el mismo hueco. Hugo tiene una sesión sin inicio.
 export const sesionesDemo: Sesion[] = [
-  [23, "09:00", 0, "lectura", "hecha"], [23, "09:30", 1, "mates", "hecha"],
-  [23, "10:00", 2, "musica", "hecha"], [23, "11:00", 3, "recreo", "hecha"],
-  [23, "14:00", 4, "higiene", "hecha"],
-  [24, "09:00", 5, "comunicacion", "hecha"], [24, "09:45", 0, "mates", "hecha"],
-  [24, "11:00", 1, "recreo", "hecha"], [24, "12:00", 2, "plastica", "hecha"],
-  [24, "14:00", 3, "deporte", "hecha"],
-  [25, "09:00", 4, "lectura", "hecha"], [25, "10:00", 5, "musica", "hecha"],
-  [25, "11:00", 0, "recreo", "hecha"], [25, "12:30", 1, "cocina", "hecha"],
-  [25, "14:00", 2, "comunicacion", "hecha"],
-  [26, "09:00", 0, "lectura", "hecha"], [26, "09:45", 1, "mates", "hecha"],
-  [26, "10:30", 3, "fisio"], [26, "11:15", 2, "musica", "en_curso"],
-  [26, "14:00", 5, "deporte"],
-  [27, "09:00", 0, "lectura", "hecha"], [27, "09:45", 1, "mates", "hecha"],
-  [27, "10:30", 3, "fisio"], [27, "11:15", 2, "musica", "en_curso"],
-  [27, "14:00", 4, "plastica"],
+  [30, "09:00", 0, "lectura", "hecha"], [30, "09:30", 1, "mates", "hecha"],
+  [30, "10:00", 2, "musica", "hecha"], [30, "11:00", 3, "recreo", "hecha"],
+  [30, "14:00", 4, "higiene", "hecha"],
+  [1, "09:00", 5, "comunicacion", "hecha"], [1, "09:45", 0, "mates", "hecha"],
+  [1, "11:00", 1, "recreo", "hecha"], [1, "12:00", 2, "plastica", "hecha"],
+  [1, "14:00", 3, "deporte", "hecha"],
+  [2, "09:00", 4, "lectura", "hecha"], [2, "10:00", 5, "musica", "hecha"],
+  [2, "11:00", 0, "recreo", "hecha"], [2, "12:30", 1, "cocina", "hecha"],
+  [2, "14:00", 2, "comunicacion", "hecha"],
+  [3, "09:00", 0, "lectura", "hecha"], [3, "09:45", 1, "mates", "hecha"],
+  [3, "10:30", 3, "fisio"], [3, "11:15", 2, "musica", "en_curso"],
+  [3, "14:00", 5, "deporte"],
+  [4, "09:00", 0, "lectura", "hecha"], [4, "09:45", 1, "mates", "hecha"],
+  [4, "10:30", 3, "fisio"], [4, "11:15", 2, "musica", "en_curso"],
+  [4, "14:00", 4, "plastica"],
 ];
 
 export function horarioDemo(dia: number, hora: string, minutos: number) {
-  // Durante toda la semana del 23–27 de noviembre Madrid está en UTC+01:00.
-  const inicio = Date.parse(`2026-11-${dia}T${hora}:00+01:00`);
+  // Semana del 30 de noviembre al 4 de diciembre de 2026 (Madrid, UTC+01:00).
+  const fecha = dia === 30 ? "2026-11-30" : `2026-12-${String(dia).padStart(2, "0")}`;
+  const inicio = Date.parse(`${fecha}T${hora}:00+01:00`);
   return { inicio, fin: inicio + minutos * 60000 };
 }
