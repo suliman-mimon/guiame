@@ -13,6 +13,7 @@ import type * as actividades from "../actividades.js";
 import type * as auth from "../auth.js";
 import type * as configuracionesVisuales from "../configuracionesVisuales.js";
 import type * as demo from "../demo.js";
+import type * as estadosEmocionales from "../estadosEmocionales.js";
 import type * as http from "../http.js";
 import type * as imagenes from "../imagenes.js";
 import type * as lib_arasaac from "../lib/arasaac.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   configuracionesVisuales: typeof configuracionesVisuales;
   demo: typeof demo;
+  estadosEmocionales: typeof estadosEmocionales;
   http: typeof http;
   imagenes: typeof imagenes;
   "lib/arasaac": typeof lib_arasaac;
