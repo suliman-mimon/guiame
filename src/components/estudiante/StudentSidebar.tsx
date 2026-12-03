@@ -9,7 +9,7 @@ const navigation = [
   { href: "/hoy", label: "Hoy", icon: "sun" },
   { href: "/hoy/semana", label: "Mi semana", icon: "calendar" },
   { label: "Mi estado de ánimo", icon: "smile" },
-  { label: "Mis colores", icon: "palette" },
+  { href: "/hoy/colores", label: "Mis colores", icon: "palette" },
 ] as const;
 
 type IconName = (typeof navigation)[number]["icon"] | "calendarCheck";
@@ -69,6 +69,9 @@ export default function StudentSidebar() {
   );
   const permiteVerSemana =
     config === undefined ? false : (config?.permiteVerSemana ?? true);
+  // GM-37: «Mis colores» solo aparece si el tutor lo permite (GM-48).
+  const permiteCambiarColores =
+    config === undefined ? false : (config?.permiteCambiarColores ?? false);
 
   return (
     <aside className="flex h-full w-[198px] shrink-0 flex-col bg-alumno-lateral px-3 py-5">
@@ -89,6 +92,9 @@ export default function StudentSidebar() {
         <ul className="flex flex-col gap-2">
           {navigation.map((item) => {
             if ("href" in item && item.href === "/hoy/semana" && !permiteVerSemana) {
+              return null;
+            }
+            if ("href" in item && item.href === "/hoy/colores" && !permiteCambiarColores) {
               return null;
             }
 
