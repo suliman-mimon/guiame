@@ -142,7 +142,7 @@ export default function PasoParaQuien({
                     <span className="block">{p.texto || "Sin texto"}</span>
                     <span className="text-sm text-texto-suave">
                       {NOMBRE_MEDIO[p.medio]}
-                      {p.archivo ? ` · ${p.archivo.nombre}` : ""}
+                      {p.archivo ? ` · ${p.archivo.name}` : ""}
                     </span>
                   </span>
                 </li>

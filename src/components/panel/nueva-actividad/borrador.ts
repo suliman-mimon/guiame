@@ -24,8 +24,8 @@ export type PasoBorrador = {
   medio: MedioDePaso;
   /** Si el medio es pictograma: `Id<"imagenes">`. */
   imagenId?: string;
-  /** Si el medio es vídeo o audio: el archivo elegido (la subida llega con GM-12). */
-  archivo?: { nombre: string; tamano: number };
+  /** Archivo local, pendiente de subir al guardar. */
+  archivo?: File;
 };
 
 export type BorradorActividad = {
@@ -73,13 +73,13 @@ export function validarDatos(b: BorradorActividad, hoy: string, minutosAhora: nu
   return e;
 }
 
-/** RF2.7: al menos un paso; cada uno con texto y con su pictograma o su archivo. */
+/** RF2.7: cada paso lleva texto y pictograma; vídeo y audio llevan además archivo. */
 export function validarPasos(b: BorradorActividad): Errores {
   const e: Errores = {};
   if (b.pasos.length === 0) e.pasos = "Añade al menos un paso.";
   b.pasos.forEach((p, i) => {
     if (!p.texto.trim()) e[`${p.id}.texto`] = `Escribe qué tiene que hacer en el paso ${i + 1}.`;
-    if (p.medio === "pictograma" && !p.imagenId) {
+    if (!p.imagenId) {
       e[`${p.id}.medio`] = `Elige el pictograma del paso ${i + 1}.`;
     }
     if (p.medio !== "pictograma" && !p.archivo) {
@@ -124,7 +124,7 @@ export type ArgumentosGuardar = {
   tipoActividad: TipoActividad;
   imagenId: string;
   /** En orden; el servidor pone `orden` = posición en la lista. */
-  pasos: { texto: string; tipoMedio: MedioDePaso; imagenId?: string }[];
+  pasos: { texto: string; tipoMedio: MedioDePaso; imagenId?: string; archivo?: File }[];
   estudianteIds: string[];
   /** Milisegundos desde 1970, como `realizaciones.fInicioProgramada`. */
   fInicioProgramada: number;
@@ -140,12 +140,11 @@ export function argumentosParaGuardar(b: BorradorActividad): ArgumentosGuardar {
     ...(descripcion ? { descripcion } : {}),
     tipoActividad: b.tipo,
     imagenId: b.imagenId,
-    // TODO GM-12: los pasos de vídeo y audio llevarán `archivoId` cuando se
-    // suba el archivo a Convex File Storage.
     pasos: b.pasos.map((p) => ({
       texto: p.texto.trim(),
       tipoMedio: p.medio,
-      ...(p.medio === "pictograma" && p.imagenId ? { imagenId: p.imagenId } : {}),
+      imagenId: p.imagenId,
+      archivo: p.medio === "pictograma" ? undefined : p.archivo,
     })),
     estudianteIds: b.estudiantes,
     fInicioProgramada: epochEnMadrid(b.fecha, b.inicio),
