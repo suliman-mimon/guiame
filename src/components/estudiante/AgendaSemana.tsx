@@ -360,7 +360,7 @@ export default function AgendaSemana({
       <div className="min-h-0 flex-1 overflow-x-auto pb-1">
         <ul
           aria-label="Días de la semana"
-          className="grid h-full min-w-[780px] grid-cols-7 gap-2.5"
+          className="grid gap-2.5 sm:h-full sm:min-w-[780px] sm:grid-cols-7"
         >
           {diasSemana.map((day) => {
             const { shortWeekday, dayNumber, fullLabel } = getDayMeta(day);
@@ -370,6 +370,7 @@ export default function AgendaSemana({
             return (
               <li className="flex min-h-0" key={day}>
                 <Link
+                  aria-current={isToday ? "date" : undefined}
                   aria-label={`Ver ${isToday ? "hoy, " : ""}${fullLabel}, ${
                     dayActivities.length === 0
                       ? "sin actividades"
@@ -381,20 +382,18 @@ export default function AgendaSemana({
                   }`}
                   className={`flex min-h-0 w-full flex-col rounded-2xl border-2 p-2.5 transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
                     isToday
-                      ? "border-alumno-primario bg-alumno-primario/10"
+                      ? "border-alumno-primario bg-alumno-superficie"
                       : "border-alumno-borde bg-alumno-superficie hover:border-alumno-primario/60"
                   }`}
                   href={`/hoy?fecha=${day}`}
                 >
-                  <div className="mb-3 shrink-0 pt-1 text-center">
+                  <div className={`mb-3 shrink-0 rounded-xl p-2 text-center ${isToday ? "bg-alumno-primario text-alumno-sobre-primario" : "text-alumno-texto"}`}>
                     <p
-                      className={`text-base font-extrabold leading-tight ${
-                        isToday ? "text-alumno-primario" : "text-alumno-texto"
-                      }`}
+                      className="text-base font-extrabold leading-tight"
                     >
                       {isToday ? "Hoy" : shortWeekday}
                     </p>
-                    <p className="mt-0.5 text-sm font-medium text-alumno-texto-suave">
+                    <p className="mt-0.5 text-sm font-medium">
                       {isToday ? `${shortWeekday} ${dayNumber}` : dayNumber}
                     </p>
                   </div>
@@ -413,7 +412,7 @@ export default function AgendaSemana({
                               isToday
                                 ? "bg-alumno-superficie"
                                 : "bg-alumno-fondo"
-                            } ${isDone ? "opacity-65" : ""}`}
+                            }`}
                             key={activity.id}
                             title={activity.title}
                           >
@@ -436,7 +435,7 @@ export default function AgendaSemana({
                                 <ActivityIcon completed={isDone} />
                               )}
                             </span>
-                            <span className="truncate text-sm font-extrabold text-alumno-texto">
+                            <span className="text-base font-extrabold tabular-nums text-alumno-texto">
                               {activity.startTimeLabel}
                             </span>
                           </li>

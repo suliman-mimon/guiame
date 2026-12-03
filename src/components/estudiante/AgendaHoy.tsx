@@ -347,7 +347,7 @@ export default function AgendaHoy({
             ? "Actividades de la mañana"
             : "Actividades de la tarde"
         }
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pt-2"
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-2"
       >
         {visibleActivities.length === 0 && (
           <li className="rounded-2xl border-2 border-alumno-borde bg-alumno-superficie px-5 py-8 text-center text-lg text-alumno-texto-suave">
@@ -363,7 +363,7 @@ export default function AgendaHoy({
 
           return (
             <li
-              className={`relative flex min-h-[88px] shrink-0 items-center gap-4 rounded-2xl border-2 bg-alumno-superficie px-4 sm:gap-5 sm:px-5 ${
+              className={`grid min-h-[88px] shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border-2 bg-alumno-superficie p-2 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-5 ${
                 isCurrent
                   ? "border-alumno-primario"
                   : isNext
@@ -376,7 +376,7 @@ export default function AgendaHoy({
                 pictograma ? (
                   <img
                     alt=""
-                    className={`h-14 w-14 shrink-0 rounded-xl bg-white object-contain p-1 ${
+                    className={`col-start-1 row-start-1 h-9 w-9 rounded-xl bg-white sm:h-14 sm:w-14 object-contain p-1 ${
                       isDone ? "opacity-60 grayscale" : ""
                     }`}
                     height={56}
@@ -386,24 +386,21 @@ export default function AgendaHoy({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="h-14 w-14 shrink-0 rounded-xl bg-alumno-superficie-hecha"
+                    className="col-start-1 row-start-1 h-9 w-9 rounded-xl bg-alumno-superficie-hecha sm:h-14 sm:w-14"
                   />
                 )
               )}
-              <div className="min-w-0 flex-1">
+              <div className="col-start-2 row-start-1 min-w-0">
                 <p
-                  className={`truncate text-lg font-bold sm:text-xl ${
+                  className={`break-words text-base font-bold sm:text-xl ${
                     isDone ? "text-alumno-texto-apagado" : "text-alumno-texto"
                   } ${tema.mostrarTexto ? "" : "sr-only"}`}
                 >
                   {activity.title}
                 </p>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className="text-sm font-medium text-alumno-texto-apagado sm:text-base">
-                    {activity.startTime}
-                  </span>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
                   {isCurrent && (
-                    <span className="rounded-full bg-alumno-acento px-2.5 py-0.5 text-xs font-bold text-alumno-texto">
+                    <span className="rounded-full bg-alumno-acento px-2.5 py-0.5 text-xs font-bold text-alumno-sobre-acento">
                       En curso
                     </span>
                   )}
@@ -414,8 +411,14 @@ export default function AgendaHoy({
                   )}
                 </div>
               </div>
+              <time
+                className="col-start-3 row-start-1 justify-self-end text-lg font-extrabold tabular-nums text-alumno-texto sm:text-2xl"
+                dateTime={activity.startTime}
+              >
+                <span className="sr-only">Hora prevista: </span>{activity.startTime}
+              </time>
               {isDone && (
-                <span className="flex shrink-0 items-center gap-2 text-lg font-bold text-alumno-primario sm:text-xl">
+                <span className="flex col-span-3 row-start-2 justify-self-end sm:col-span-1 sm:col-start-4 sm:row-start-1 items-center gap-2 text-base font-bold text-alumno-primario sm:text-xl">
                   <span aria-hidden="true" className="text-2xl">
                     ✓
                   </span>
@@ -425,7 +428,7 @@ export default function AgendaHoy({
               {isCurrent && (
                 <button
                   aria-label={`Continuar ${activity.title}, paso 1`}
-                  className="flex min-h-14 shrink-0 items-center gap-3 rounded-xl bg-alumno-primario px-5 text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+                  className="flex col-span-3 row-start-2 justify-self-end sm:col-span-1 sm:col-start-4 sm:row-start-1 min-h-12 items-center gap-2 rounded-xl bg-alumno-primario px-3 text-base sm:min-h-14 sm:px-5 sm:text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
                   onClick={() =>
                     router.push(
                       `/hoy/actividad/${activity.id}/paso/1`,
@@ -439,7 +442,7 @@ export default function AgendaHoy({
               {isNext && (
                 <button
                   aria-label={`Empezar ${activity.title}`}
-                  className="flex min-h-14 shrink-0 items-center gap-3 rounded-xl bg-alumno-primario px-5 text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex col-span-3 row-start-2 justify-self-end sm:col-span-1 sm:col-start-4 sm:row-start-1 min-h-12 items-center gap-2 rounded-xl bg-alumno-primario px-3 text-base sm:min-h-14 sm:px-5 sm:text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={pendingId === activity.id}
                   onClick={() => startActivity(activity.id)}
                   type="button"
@@ -458,12 +461,12 @@ export default function AgendaHoy({
       >
         <div
           aria-label="Cambiar entre mañana y tarde"
-          className="flex rounded-full bg-alumno-lateral p-1.5"
+          className="flex flex-wrap gap-1 rounded-2xl bg-alumno-lateral p-1.5"
           role="group"
         >
           <button
             aria-pressed={period === "morning"}
-            className={`flex min-h-14 min-w-40 items-center justify-center gap-3 rounded-full px-5 text-lg font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
+            className={`flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-2 text-sm sm:min-h-14 sm:min-w-40 sm:px-5 sm:text-lg font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
               period === "morning"
                 ? "bg-alumno-primario text-alumno-sobre-primario"
                 : "text-alumno-texto-secundario hover:bg-alumno-lateral"
@@ -478,7 +481,7 @@ export default function AgendaHoy({
           </button>
           <button
             aria-pressed={period === "afternoon"}
-            className={`flex min-h-14 min-w-40 items-center justify-center gap-3 rounded-full px-5 text-lg font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
+            className={`flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-2 text-sm sm:min-h-14 sm:min-w-40 sm:px-5 sm:text-lg font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
               period === "afternoon"
                 ? "bg-alumno-primario text-alumno-sobre-primario"
                 : "text-alumno-texto-secundario hover:bg-alumno-lateral"

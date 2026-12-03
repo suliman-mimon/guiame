@@ -244,3 +244,8 @@ body {
   outline: 3px solid var(--color-panel-primario);
   outline-offset: 2px;
 }
+
+@keyframes celebrar-alumno {
+  from { transform: scale(0.55); }
+  to { transform: scale(1); }
+}

@@ -40,7 +40,7 @@ export default async function HoyPage({ searchParams }: HoyPageProps) {
   }
 
   return (
-    <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-8 py-6">
+    <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-3 py-4 sm:px-8 sm:py-6">
       <header className="mb-5 flex shrink-0 items-center justify-between gap-6">
         <div>
           <h1 className="text-4xl font-bold tracking-tight text-alumno-texto">
