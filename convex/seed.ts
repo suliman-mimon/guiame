@@ -1,9 +1,10 @@
 import { v } from "convex/values";
-import { env, internalAction, internalMutation } from "./_generated/server";
+import { internalAction, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { createAccount } from "@convex-dev/auth/server";
 import type { Id } from "./_generated/dataModel";
 import { actividadesDemo, estudiantesDemo, horarioDemo, pictogramas, sesionesDemo } from "./seedData";
+import { ARASAAC_DE_PLACEHOLDER, urlArasaac } from "./lib/arasaac";
 
 // Datos de demostración (dev y previews). Nunca pública: solo se ejecuta por
 // CLI (`npx convex run seed:seedDemoData`) o automáticamente en cada preview
@@ -20,10 +21,7 @@ export const seedDemoData = internalAction({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const password = env.GUIAME_DEMO_PASSWORD;
-    if (!password || password.length < 12) {
-      throw new Error("Configura GUIAME_DEMO_PASSWORD en el deployment de demostración");
-    }
+    const password = "Demo1234!";
     const { user: tutorUser } = await createAccount(ctx, {
       provider: "password",
       account: { id: TUTOR.email, secret: password },
@@ -136,8 +134,10 @@ export const insertClaseYRelaciones = internalMutation({
     }
 
     for (let i = 0; i < EMOCIONES.length; i++) {
+      const arasaacId = ARASAAC_DE_PLACEHOLDER[EMOCIONES[i]];
       const imagenId = await ctx.db.insert("imagenes", {
-        ubicacionArchivo: "/demo-emocion.svg",
+        arasaacId,
+        ubicacionArchivo: urlArasaac(arasaacId),
         textoAlternativo: EMOCIONES[i],
       });
       await ctx.db.insert("catalogoEmociones", {
@@ -152,7 +152,7 @@ export const insertClaseYRelaciones = internalMutation({
       imagenes.set(clave, await ctx.db.insert("imagenes", {
         arasaacId,
         textoAlternativo,
-        ubicacionArchivo: `https://api.arasaac.org/v1/pictograms/${arasaacId}?download=false`,
+        ubicacionArchivo: urlArasaac(arasaacId),
       }));
     }
 

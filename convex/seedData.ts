@@ -35,7 +35,7 @@ export const actividadesDemo = {
     pasos: [["Elige un cuento", "leer"], ["Lee la primera página con tu tutora", "leer"]] },
   mates: { titulo: "Matemáticas con fichas", tipo: "academica", minutos: 35, imagen: "matematicas",
     pasos: [["Cuenta las fichas", "matematicas"], ["Forma grupos de cinco", "matematicas"]] },
-  musica: { titulo: "Música", tipo: "academica", minutos: 30, imagen: "musica",
+  musica: { titulo: "Clase de música", tipo: "academica", minutos: 30, imagen: "musica",
     pasos: [["Escucha el ritmo", "musica"], ["Repite el ritmo con las palmas", "musica"]] },
   cocina: { titulo: "Preparar una merienda", tipo: "familiar", minutos: 35, imagen: "cocinar",
     pasos: [["Lávate las manos", "manos"], ["Prepara los ingredientes", "cocinar"],

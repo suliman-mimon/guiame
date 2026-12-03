@@ -99,25 +99,37 @@ personal.
 
 ### Datos de demo
 
-En un deployment de desarrollo vacío, configura `GUIAME_DEMO_PASSWORD` en
-Convex con un valor de al menos 12 caracteres. Usa ese valor al iniciar sesión
-con `marta.ruiz@centro-demo.es` o con `lucia`, `daniel`, `aitana`, `hugo`,
-`sara` y `mateo`. Ejecuta:
+Dos pasos, en este orden:
 
 ```sh
-npx convex run seed:seedDemoData
+npx convex run seed:seedDemoData   # una sola vez: cuentas, clase y emociones
+npx convex run demo:prepararDia    # antes de cada demo o ensayo
 ```
 
-El seed interno crea Aula 3, sus relaciones y 25 sesiones ficticias del 23 al 27
-de noviembre de 2026. Las actividades llevan pictogramas de ARASAAC y pasos.
-El intervalo de 11:30 a 12:30 queda libre para Lucía y Daniel el jueves y el
-viernes. Después de las 10:30, Hugo tiene una sesión pendiente que muestra el
-retraso. Las emociones usan un pictograma provisional.
+- `seed:seedDemoData` crea una tutora, 4 estudiantes, una clase ("Aula 3")
+  con sus matrículas y el catálogo de 6 emociones. Solo se ejecuta una vez
+  por deployment, porque las cuentas no se pueden crear dos veces.
+- `demo:prepararDia` carga el catálogo de pictogramas de ARASAAC y deja la
+  agenda de hoy como la de un día real de cole. Hay actividades hechas, una
+  en curso, un retraso de Pablo en Logopedia y un hueco libre en la agenda
+  de Lucía para crear una actividad en directo. Las horas se calculan desde
+  el momento en que se ejecuta, así que hay que lanzarlo justo antes de la
+  demo. Se puede repetir: cancela lo que hubiera en las 12 horas de antes y
+  de después, y vuelve a crear el día.
 
-La inicialización automática con `--preview-run` requiere que las previews
-reciban esa variable en Convex. Configúrala para las previews antes de publicar
-esta rama. Para repetir el seed conserva el mismo valor. Si el entorno contiene
-la versión anterior de la demo, crea otro deployment de desarrollo.
+Con `--prod` al final, los dos comandos van contra producción. Las previews
+de Vercel hacen los dos pasos solas (`demo:sembrarTodo`, con `--preview-run`
+en `vercel.json`), porque cada una nace con su propio deployment de Convex
+vacío.
+
+| Cuenta | Usuario | Contraseña |
+| --- | --- | --- |
+| Tutora | `marta.ruiz@centro-demo.es` | `Demo1234!` |
+| Estudiantes | `lucia`, `pablo`, `ana`, `javier` | `Demo1234!` |
+
+Las actividades y los estados emocionales son contenido de ejemplo
+provisional; se sustituyen cuando llegue el contenido real de Ignacio sin
+tocar la estructura del seed.
 
 ## Despliegue
 
