@@ -184,12 +184,11 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
   const emocionesVisibles = estadoAnimo?.emociones ?? [];
   const guardadaHoy = estadoAnimo?.guardada ?? null;
-  const emocionActiva = seleccionada ?? guardadaHoy?.emocionId ?? null;
-  const hayCambioSinGuardar =
-    seleccionada !== null && seleccionada !== guardadaHoy?.emocionId;
+  const emocionActiva = guardadaHoy?.emocionId ?? seleccionada;
+  const puedeGuardar = guardadaHoy === null && seleccionada !== null && !guardando;
 
   async function handleGuardar() {
-    if (!hayCambioSinGuardar || seleccionada === null || guardando) return;
+    if (!puedeGuardar || seleccionada === null) return;
     setGuardando(true);
     setErrorGuardado(null);
     try {
@@ -249,7 +248,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
                   ? `border-4 ${colores?.bordeSeleccionado ?? "border-alumno-primario"} ${colores?.fondoSeleccionado ?? "bg-alumno-superficie-hecha"} shadow-md`
                   : `border-2 ${colores?.borde ?? "border-alumno-borde-campo"} ${colores?.fondo ?? "bg-alumno-superficie"} hover:scale-[1.01] hover:shadow-sm`
               }`}
-              disabled={guardando}
+              disabled={guardando || guardadaHoy !== null}
               key={item._id}
               onClick={() => setSeleccionada(item._id)}
               type="button"
@@ -277,8 +276,8 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
         <div aria-live="polite" className="min-h-6">
           {guardadaHoy !== null && (
             <p className="text-lg font-bold text-alumno-primario" role="status">
-              ✓ Guardado: ahora te sientes{" "}
-              {guardadaHoy.nombre.toLocaleLowerCase("es-ES")}.
+              ✓ Hoy has registrado: {guardadaHoy.nombre.toLocaleLowerCase("es-ES")}.
+              Puedes volver a registrar cómo te sientes mañana.
             </p>
           )}
           {errorGuardado !== null && (
@@ -290,7 +289,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
         <button
           className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-alumno-primario px-8 py-3 text-lg font-extrabold text-white transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/25 disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={!hayCambioSinGuardar || guardando}
+          disabled={!puedeGuardar}
           onClick={handleGuardar}
           type="button"
         >
@@ -298,11 +297,9 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           <span>
             {guardando
               ? "Guardando…"
-              : guardadaHoy !== null && !hayCambioSinGuardar
+              : guardadaHoy !== null
                 ? "Guardado"
-                : guardadaHoy !== null
-                  ? "Guardar cambio"
-                  : "Guardar"}
+                : "Guardar"}
           </span>
         </button>
       </footer>

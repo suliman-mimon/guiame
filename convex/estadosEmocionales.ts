@@ -142,17 +142,14 @@ export const registrar = mutation({
       throw new Error("La emoción no está disponible en tu configuración");
     }
 
-    if (registroExistente === null) {
-      await ctx.db.insert("estadosEmocionales", {
-        estudianteId: estudiante._id,
-        fechaRegistro: args.fechaRegistro,
-        emocionId: args.emocionId,
-      });
-    } else {
-      await ctx.db.patch("estadosEmocionales", registroExistente._id, {
-        emocionId: args.emocionId,
-      });
+    if (registroExistente !== null) {
+      throw new Error("Ya has registrado tu estado de ánimo hoy");
     }
+    await ctx.db.insert("estadosEmocionales", {
+      estudianteId: estudiante._id,
+      fechaRegistro: args.fechaRegistro,
+      emocionId: args.emocionId,
+    });
     return null;
   },
 });
