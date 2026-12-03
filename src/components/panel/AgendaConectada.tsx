@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
 import AgendaEstudiante from "./AgendaEstudiante";
+import AccionesCita from "./AccionesCita";
 import { aActividadDeAgenda, aResumen, useAhora, type AgendaDelServidor } from "./conexion";
 import { horaEnMadrid, hoyEnMadrid, rangoDelDia } from "./fechas";
 
@@ -53,6 +54,12 @@ export default function AgendaConectada({ estudianteId }: { estudianteId: string
       fecha={fecha}
       setFecha={setFecha}
       agenda={datos ? datos.actividades.map(aActividadDeAgenda) : undefined}
+      acciones={(actividad) => {
+        const cita = datos?.actividades.find((a) => a.id === actividad.id);
+        return cita?.gestionable && cita.hFinReal === undefined
+          ? <AccionesCita cita={cita} fecha={fecha} />
+          : null;
+      }}
       emocionDeHoy={
         mostrado.emocion
           ? { emocion: mostrado.emocion.nombre, hora: horaEnMadrid(mostrado.emocion.hora) }

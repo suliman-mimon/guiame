@@ -227,6 +227,29 @@ export const cancelar = mutation({
   },
 });
 
+// Acción de una fila de la agenda: no cancela otras citas de la plantilla.
+export const cancelarCita = mutation({
+  args: { realizacionId: v.id("realizaciones") },
+  returns: v.null(),
+  handler: async (ctx, { realizacionId }) => {
+    const current = await requireTutorOrAdmin(ctx);
+    const cita = await ctx.db.get("realizaciones", realizacionId);
+    if (!cita || !("actividadId" in cita)) {
+      throw new Error("La asignación no existe");
+    }
+    await requireVeAlEstudianteOrAdmin(ctx, cita.estudianteId);
+    const actividad = await ctx.db.get("actividades", cita.actividadId);
+    if (!actividad || (!current.esAdministrador && actividad.creadoPor !== current.userId)) {
+      throw new Error("No tienes permiso para cancelar esta asignación");
+    }
+    if (cita.hFinReal !== undefined) {
+      throw new Error("No se puede cancelar una actividad completada");
+    }
+    await ctx.db.patch("realizaciones", realizacionId, { cancelada: true });
+    return null;
+  },
+});
+
 // RF2.2 / RF2.6: reprogramar el horario de una realización ya asignada
 // (parte de "modificar actividad": el horario de cada estudiante se cambia
 // en su asignación, no en la plantilla). Misma autorización que

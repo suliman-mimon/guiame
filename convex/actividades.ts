@@ -128,6 +128,35 @@ export const crear = mutation({
 // fuente de verdad. Si no se envían `pasos`, los pasos existentes no se
 // tocan. El horario de cada estudiante se cambia aparte, con
 // realizaciones.reprogramar (RF2.5/RF2.6).
+export const obtenerParaEditar = query({
+  args: { actividadId: v.id("actividades") },
+  returns: v.union(v.null(), v.object({
+    titulo: v.string(),
+    descripcion: v.optional(v.string()),
+    imagenId: v.id("imagenes"),
+    pasos: v.array(pasoEntradaValidator),
+  })),
+  handler: async (ctx, { actividadId }) => {
+    const current = await requireTutorOrAdmin(ctx);
+    const actividad = await ctx.db.get("actividades", actividadId);
+    if (!actividad || actividad.cancelada ||
+        (!current.esAdministrador && actividad.creadoPor !== current.userId)) return null;
+    const pasos = await ctx.db.query("pasos")
+      .withIndex("by_actividad_and_orden", (q) => q.eq("actividadId", actividadId)).collect();
+    return {
+      titulo: actividad.titulo,
+      descripcion: actividad.descripcion,
+      imagenId: actividad.imagenId,
+      pasos: pasos.map(({ texto, tipoMedio, imagenId, archivoId }) => ({
+        texto,
+        tipoMedio,
+        imagenId: imagenId ?? actividad.imagenId,
+        archivoId,
+      })),
+    };
+  },
+});
+
 export const modificar = mutation({
   args: {
     actividadId: v.id("actividades"),
