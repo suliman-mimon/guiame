@@ -67,6 +67,7 @@ export default function AsistenteNuevaActividad({
 
   const catalogo = useQuery(api.imagenes.catalogo, {});
   const crear = useMutation(api.actividades.crear);
+  const generarUrlDeSubida = useMutation(api.actividades.generarUrlDeSubida);
   const asignar = useMutation(api.realizaciones.asignar);
   const ocupacion = useQuery(
     api.panel.ocupacion,
@@ -124,16 +125,41 @@ export default function AsistenteNuevaActividad({
     setErrorGuardar(null);
     try {
       const args = argumentosParaGuardar(borrador);
+      const pasos = [];
+      for (const [indice, paso] of args.pasos.entries()) {
+        if (!paso.imagenId) throw new Error("Falta el pictograma de un paso");
+        let archivoId: Id<"_storage"> | undefined;
+        if (paso.tipoMedio !== "pictograma") {
+          const archivo = paso.archivo;
+          const tipo = paso.tipoMedio === "video" ? "video/mp4" : "audio/mpeg";
+          if (!archivo || !archivo.size || (archivo.type && archivo.type !== tipo) ||
+              !archivo.name.toLowerCase().endsWith(paso.tipoMedio === "video" ? ".mp4" : ".mp3")) {
+            setErrorGuardar(`Elige un archivo ${paso.tipoMedio === "video" ? "MP4" : "MP3"} válido para el paso ${indice + 1}.`);
+            return;
+          }
+          try {
+            const respuesta = await fetch(await generarUrlDeSubida({}), {
+              method: "POST",
+              headers: { "Content-Type": tipo },
+              body: archivo,
+            });
+            if (!respuesta.ok) throw new Error("No se pudo subir el archivo");
+            const { storageId } = await respuesta.json();
+            if (typeof storageId !== "string" || !storageId) throw new Error("Falta el ID del archivo");
+            archivoId = storageId as Id<"_storage">;
+          } catch {
+            setErrorGuardar(`No se pudo subir el archivo del paso ${indice + 1}. Inténtalo de nuevo.`);
+            return;
+          }
+        }
+        pasos.push({ texto: paso.texto, tipoMedio: paso.tipoMedio, imagenId: paso.imagenId as Id<"imagenes">, archivoId });
+      }
       const actividadId = await crear({
         titulo: args.titulo,
         descripcion: args.descripcion,
         tipoActividad: args.tipoActividad,
         imagenId: args.imagenId as Id<"imagenes">,
-        // Cada paso lleva siempre su pictograma (HU-03); validarPasos ya lo exige.
-        pasos: args.pasos.map((p) => {
-          if (!p.imagenId) throw new Error("Falta el pictograma de un paso");
-          return { texto: p.texto, tipoMedio: p.tipoMedio, imagenId: p.imagenId as Id<"imagenes"> };
-        }),
+        pasos,
       });
       await asignar({
         actividadId,
