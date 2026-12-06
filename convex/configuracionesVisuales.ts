@@ -28,9 +28,9 @@ const paletaColorValidator = v.union(
 );
 
 const escalaLetraValidator = v.union(
+  v.literal("pequena"),
   v.literal("normal"),
   v.literal("grande"),
-  v.literal("muy_grande"),
 );
 
 const rangoEmocionesValidator = v.union(
@@ -43,6 +43,7 @@ const configuracionVisualFields = {
   estudianteId: v.id("estudiantes"),
   paletaColor: paletaColorValidator,
   escalaLetra: escalaLetraValidator,
+  mostrarCuentaAtras: v.boolean(),
   mostrarPictograma: v.boolean(),
   mostrarTexto: v.boolean(),
   mostrarVideo: v.boolean(),
@@ -60,7 +61,8 @@ function aCampos(doc: Doc<"configuracionesVisuales">) {
   return {
     estudianteId: doc.estudianteId,
     paletaColor: doc.paletaColor,
-    escalaLetra: doc.escalaLetra,
+    escalaLetra: doc.escalaLetra === "muy_grande" ? "grande" as const : doc.escalaLetra,
+    mostrarCuentaAtras: doc.mostrarCuentaAtras ?? false,
     mostrarPictograma: doc.mostrarPictograma,
     mostrarTexto: doc.mostrarTexto,
     mostrarVideo: doc.mostrarVideo,
@@ -138,6 +140,7 @@ export const actualizar = mutation({
     estudianteId: v.id("estudiantes"),
     paletaColor: v.optional(paletaColorValidator),
     escalaLetra: v.optional(escalaLetraValidator),
+    mostrarCuentaAtras: v.optional(v.boolean()),
     mostrarPictograma: v.optional(v.boolean()),
     mostrarTexto: v.optional(v.boolean()),
     mostrarVideo: v.optional(v.boolean()),
@@ -202,6 +205,7 @@ export const actualizar = mutation({
         estudianteId,
         paletaColor: cambios.paletaColor!,
         escalaLetra: cambios.escalaLetra!,
+        mostrarCuentaAtras: cambios.mostrarCuentaAtras ?? false,
         mostrarPictograma,
         mostrarTexto,
         mostrarVideo: cambios.mostrarVideo!,
@@ -270,5 +274,35 @@ export const actualizarMisColores = mutation({
     await ctx.db.patch("configuracionesVisuales", existente._id, cambios);
     const actualizado = await ctx.db.get("configuracionesVisuales", existente._id);
     return aCampos(actualizado!);
+  },
+});
+
+export const actualizarMiCuentaAtras = mutation({
+  args: { mostrarCuentaAtras: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { mostrarCuentaAtras }) => {
+    const estudiante = await requireSelfEstudiante(ctx);
+    const existente = await cargarConfiguracion(ctx, estudiante._id);
+    if (existente) {
+      await ctx.db.patch("configuracionesVisuales", existente._id, { mostrarCuentaAtras });
+    } else {
+      await ctx.db.insert("configuracionesVisuales", {
+        estudianteId: estudiante._id,
+        paletaColor: "crema",
+        escalaLetra: "normal",
+        mostrarCuentaAtras,
+        mostrarPictograma: true,
+        mostrarTexto: true,
+        mostrarVideo: false,
+        mostrarAudio: false,
+        rangoEmociones: "basico",
+        // Conserva los permisos efectivos del alumno sin ficha previa.
+        permiteVerSemana: true,
+        permiteCambiarColores: false,
+        permiteDecirComoSeSiente: true,
+        permiteCrearTareas: false,
+      });
+    }
+    return null;
   },
 });

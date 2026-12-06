@@ -462,6 +462,8 @@ export const obtenerDetalle = query({
       imagenId: v.id("imagenes"),
       fInicioProgramada: v.number(),
       fFinProgramada: v.number(),
+      hInicioReal: v.optional(v.number()),
+      hFinReal: v.optional(v.number()),
       pasos: v.array(
         v.object({
           orden: v.number(),
@@ -500,6 +502,8 @@ export const obtenerDetalle = query({
       imagenId: actividad.imagenId,
       fInicioProgramada: realizacion.fInicioProgramada,
       fFinProgramada: realizacion.fFinProgramada,
+      hInicioReal: realizacion.hInicioReal,
+      hFinReal: realizacion.hFinReal,
       pasos: pasos.map((paso) => ({
         orden: paso.orden,
         texto: paso.texto,

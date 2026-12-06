@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { ConvexError } from "convex/values";
 import { useMutation, useQuery } from "convex/react";
+import IconoAccion from "@/components/IconoAccion";
+import { sugerirPictogramas } from "./sugerirPictogramas";
 import Image from "next/image";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
@@ -28,6 +30,11 @@ export default function NuevaTarea({
   const [imagenId, setImagenId] = useState<Id<"imagenes">>();
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [verCatalogo, setVerCatalogo] = useState(false);
+  const elegido = pictogramas?.find((pictograma) => pictograma.id === imagenId);
+  const sugerencias = sugerirPictogramas(pictogramas ?? [], titulo);
+  const resultados = verCatalogo ? pictogramas ?? [] : sugerencias;
+  const opciones = elegido && !resultados.includes(elegido) ? [elegido, ...resultados] : resultados;
 
   async function guardar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,7 +70,7 @@ export default function NuevaTarea({
     <form
       onSubmit={guardar}
       aria-label="Nueva tarea"
-      className="grid gap-4 rounded-2xl border-2 border-[#e4e0d7] bg-[#fffefb] p-4"
+      className="mx-auto grid max-w-2xl gap-4 rounded-2xl border-2 border-alumno-borde-campo bg-alumno-superficie p-4 text-alumno-texto"
     >
       <h2 className="text-xl font-bold">Nueva tarea</h2>
       <fieldset disabled={guardando} className="grid gap-4">
@@ -73,8 +80,8 @@ export default function NuevaTarea({
             required
             maxLength={MAX_TITULO_TAREA}
             value={titulo}
-            onChange={(event) => setTitulo(event.target.value)}
-            className="min-h-12 rounded-lg border border-[#77736c] bg-white px-3 font-normal"
+            onChange={(event) => { setTitulo(event.target.value); setVerCatalogo(false); }}
+            className="min-h-12 rounded-lg border border-alumno-borde-campo bg-alumno-fondo px-3 font-normal"
           />
         </label>
         <div className="flex flex-wrap gap-4">
@@ -86,7 +93,7 @@ export default function NuevaTarea({
               min={hoy}
               value={fecha}
               onChange={(event) => setFecha(event.target.value)}
-              className="min-h-12 rounded-lg border border-[#77736c] bg-white px-3 font-normal"
+              className="min-h-12 rounded-lg border border-alumno-borde-campo bg-alumno-fondo px-3 font-normal"
             />
           </label>
           <label className="grid gap-1 font-bold">
@@ -97,7 +104,7 @@ export default function NuevaTarea({
               value={hora}
               aria-describedby="duracion-tarea"
               onChange={(event) => setHora(event.target.value)}
-              className="min-h-12 rounded-lg border border-[#77736c] bg-white px-3 font-normal"
+              className="min-h-12 rounded-lg border border-alumno-borde-campo bg-alumno-fondo px-3 font-normal"
             />
           </label>
         </div>
@@ -110,11 +117,22 @@ export default function NuevaTarea({
             <p role="status">Cargando pictogramas…</p>
           )}
           {pictogramas?.length === 0 && <p>No hay pictogramas disponibles.</p>}
-          <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
-            {pictogramas?.map((pictograma) => (
+          {!!pictogramas?.length && (
+            <button type="button" aria-expanded={verCatalogo}
+              className="flex min-h-12 w-fit items-center gap-2 rounded-lg px-2 font-bold text-alumno-primario"
+              onClick={() => setVerCatalogo(!verCatalogo)}>
+              <IconoAccion nombre="buscar" />
+              {verCatalogo ? "Ver sugerencias" : "Ver todos los pictogramas"}
+            </button>
+          )}
+          {!!pictogramas?.length && !verCatalogo && sugerencias.length === 0 && (
+            <p role="status">No hay sugerencias. Puedes ver todos los pictogramas.</p>
+          )}
+          <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
+            {opciones.map((pictograma) => (
               <label
                 key={pictograma.id}
-                className="flex min-h-14 cursor-pointer items-center gap-2 rounded-lg border border-[#77736c] p-2"
+                className="flex min-h-14 cursor-pointer items-center gap-2 rounded-lg border border-alumno-borde-campo p-2"
               >
                 <input
                   type="radio"
@@ -126,8 +144,9 @@ export default function NuevaTarea({
                 <Image
                   src={urlPictograma(pictograma.arasaacId)}
                   alt=""
-                  width={36}
-                  height={36}
+                  width={56}
+                  height={56}
+                  className="size-12 shrink-0 rounded bg-white object-contain"
                   unoptimized
                 />
                 {pictograma.nombre}
@@ -137,7 +156,7 @@ export default function NuevaTarea({
         </fieldset>
       </fieldset>
       {error && (
-        <p role="alert" className="font-bold text-[#9a3412]">
+        <p role="alert" className="font-bold text-alumno-texto">
           {error}
         </p>
       )}
@@ -145,17 +164,18 @@ export default function NuevaTarea({
         <button
           type="submit"
           disabled={guardando || !pictogramas?.length}
-          className="min-h-12 rounded-xl bg-[#20615b] px-4 font-bold text-white disabled:opacity-50"
+          className="flex min-h-12 items-center gap-2 rounded-xl bg-alumno-primario px-4 font-bold text-alumno-sobre-primario disabled:opacity-50"
         >
+          <IconoAccion nombre="guardar" />
           {guardando ? "Guardando…" : "Guardar tarea"}
         </button>
         <button
           type="button"
           disabled={guardando}
           onClick={onCancelar}
-          className="min-h-12 rounded-xl border border-[#20615b] px-4 font-bold"
+          className="flex min-h-12 items-center gap-2 rounded-xl border border-alumno-borde-campo px-4 font-bold"
         >
-          Cancelar
+          <IconoAccion nombre="cerrar" /> Cancelar
         </button>
       </div>
     </form>

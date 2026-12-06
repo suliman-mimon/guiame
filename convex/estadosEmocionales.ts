@@ -143,7 +143,10 @@ export const registrar = mutation({
     }
 
     if (registroExistente !== null) {
-      throw new Error("Ya has registrado tu estado de ánimo hoy");
+      await ctx.db.patch("estadosEmocionales", registroExistente._id, {
+        emocionId: args.emocionId,
+      });
+      return null;
     }
     await ctx.db.insert("estadosEmocionales", {
       estudianteId: estudiante._id,

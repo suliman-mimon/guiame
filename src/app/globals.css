@@ -130,7 +130,7 @@
 }
 
 /*
- * Escalas de letra (Figma: 100 %, 125 %, 150 %). Van en <html> porque las
+ * Escalas de letra (87,5 %, 100 % y 125 %). Van en <html> porque las
  * clases de Tailwind (text-lg, p-4…) usan rem, que se mide desde <html>:
  * así crece todo a la vez, texto y espacios, sin tocar los componentes.
  */
@@ -140,8 +140,8 @@ html[data-letra="normal"] {
 html[data-letra="grande"] {
   font-size: 125%;
 }
-html[data-letra="muy_grande"] {
-  font-size: 150%;
+html[data-letra="pequena"] {
+  font-size: 87.5%;
 }
 
 @theme {
@@ -243,6 +243,11 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-panel-primario);
   outline-offset: 2px;
+}
+
+[data-paleta] :focus-visible {
+  outline: 3px solid var(--alumno-texto);
+  outline-offset: 3px;
 }
 
 @keyframes celebrar-alumno {

@@ -201,8 +201,10 @@ export default defineSchema({
     escalaLetra: v.union(
       v.literal("normal"),
       v.literal("grande"),
-      v.literal("muy_grande"),
+      v.literal("muy_grande"), // Configuraciones anteriores.
+      v.literal("pequena"),
     ),
+    mostrarCuentaAtras: v.optional(v.boolean()),
     mostrarPictograma: v.boolean(),
     mostrarTexto: v.boolean(),
     mostrarVideo: v.boolean(),

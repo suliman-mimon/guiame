@@ -1,5 +1,6 @@
 "use client";
 
+import IconoAccion from "@/components/IconoAccion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useMutation } from "convex/react";
@@ -35,14 +36,9 @@ const LETRAS: {
   porcentaje: string;
   muestra: string;
 }[] = [
-  { id: "normal", nombre: "Normal", porcentaje: "100 %", muestra: "text-3xl" },
-  { id: "grande", nombre: "Grande", porcentaje: "125 %", muestra: "text-4xl" },
-  {
-    id: "muy_grande",
-    nombre: "Muy grande",
-    porcentaje: "150 %",
-    muestra: "text-5xl",
-  },
+  { id: "pequena", nombre: "Pequeño", porcentaje: "87,5 %", muestra: "text-xl" },
+  { id: "normal", nombre: "Normal", porcentaje: "100 %", muestra: "text-2xl" },
+  { id: "grande", nombre: "Grande", porcentaje: "125 %", muestra: "text-3xl" },
 ];
 
 const tarjeta =
@@ -55,6 +51,22 @@ export default function MisColores() {
   const guardarEnServidor = useMutation(
     api.configuracionesVisuales.actualizarMisColores,
   );
+
+  const actualizarCuenta = useMutation(api.configuracionesVisuales.actualizarMiCuentaAtras);
+  const [relojPendiente, setRelojPendiente] = useState(false);
+  const [mensajeReloj, setMensajeReloj] = useState("");
+  async function cambiarReloj(activado: boolean) {
+    setRelojPendiente(true);
+    setMensajeReloj("");
+    try {
+      await actualizarCuenta({ mostrarCuentaAtras: activado });
+      setMensajeReloj("Cuenta atrás guardada.");
+    } catch {
+      setMensajeReloj("No se pudo guardar la cuenta atrás.");
+    } finally {
+      setRelojPendiente(false);
+    }
+  }
 
   const [paleta, setPaleta] = useState<Paleta>(tema.paletaColor);
   const [letra, setLetra] = useState<Letra>(tema.escalaLetra);
@@ -73,34 +85,8 @@ export default function MisColores() {
     return <p className="text-xl text-alumno-texto-suave">Cargando…</p>;
   }
 
-  if (!tema.permiteCambiarColores) {
-    return (
-      <div className="flex max-w-2xl flex-col gap-4">
-        <h1 className="text-4xl font-bold text-alumno-texto">Preferencias</h1>
-        <p className="text-xl text-alumno-texto-secundario">
-          Tu tutor o tutora puede cambiar tus preferencias.
-        </p>
-        <Link
-          href="/hoy"
-          className="w-fit rounded-xl bg-alumno-primario px-6 py-3 text-lg font-bold text-alumno-sobre-primario hover:bg-alumno-primario-hover"
-        >
-          Volver a Hoy
-        </Link>
-      </div>
-    );
-  }
-
   const nombrePaleta = PALETAS.find((opcion) => opcion.id === paleta)?.nombre;
   const nombreLetra = LETRAS.find((opcion) => opcion.id === letra)?.nombre;
-  const formatos = [
-    tema.mostrarPictograma && "Pictogramas",
-    tema.mostrarTexto && "Texto",
-    tema.mostrarAudio && "Audio",
-    tema.mostrarVideo && "Vídeo",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
   const hayCambios = paleta !== tema.paletaColor || letra !== tema.escalaLetra;
 
   async function guardar() {
@@ -114,24 +100,23 @@ export default function MisColores() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <header className="flex flex-col gap-3">
         <Link
           href="/hoy"
           className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-2 font-bold text-alumno-primario underline focus-visible:outline-2 focus-visible:outline-alumno-primario"
         >
-          <span aria-hidden="true">←</span> Volver a hoy
+          <IconoAccion nombre="volver" /> Volver a hoy
         </Link>
         <h1 className="text-4xl font-bold text-alumno-texto">Preferencias</h1>
-        <p className="text-xl text-alumno-texto-suave">
-          Elige los colores y el tamaño de letra de tu agenda.
-        </p>
+
       </header>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid w-full max-w-2xl items-start gap-4">
+        {tema.permiteCambiarColores && <>
         <details className={tarjeta}>
           <summary className={selector}>
-            Colores{" "}
+            <span className="flex items-center gap-2"><IconoAccion nombre="imagen" /> Colores</span>
             <span className="text-sm font-normal text-alumno-texto-suave">
               {nombrePaleta}
             </span>
@@ -190,7 +175,7 @@ export default function MisColores() {
 
         <details className={tarjeta}>
           <summary className={selector}>
-            Tamaño de letra{" "}
+            <span className="flex items-center gap-2"><IconoAccion nombre="texto" /> Tamaño de letra</span>
             <span className="text-sm font-normal text-alumno-texto-suave">
               {nombreLetra}
             </span>
@@ -232,30 +217,20 @@ export default function MisColores() {
           </div>
         </details>
 
-        <section className={`${tarjeta} p-4`} aria-labelledby="pref-formatos">
-          <h2 className="font-bold text-alumno-texto" id="pref-formatos">
-            Contenido de las tareas
-          </h2>
-          <p className="mt-1 text-alumno-texto-suave">{formatos}</p>
-          <p className="mt-2 text-sm text-alumno-texto-suave">
-            Tu tutor o tutora configura los formatos.
-          </p>
-        </section>
-
-        <section className={`${tarjeta} p-4`} aria-labelledby="pref-agenda">
-          <h2 className="font-bold text-alumno-texto" id="pref-agenda">
-            Vista de la agenda
-          </h2>
-          <p className="mt-1 text-alumno-texto-suave">
-            {tema.permiteVerSemana ? "Hoy y Mi semana" : "Hoy"}
-          </p>
-          <p className="mt-2 text-sm text-alumno-texto-suave">
-            Tu tutor o tutora configura la vista semanal.
-          </p>
+        </>}
+        <section className={`${tarjeta} p-4`}>
+          <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-3 font-bold text-alumno-texto">
+            <IconoAccion nombre="reloj" />
+            Mostrar cuenta atrás
+            <input type="checkbox" className="ms-auto size-6 accent-alumno-primario"
+              checked={tema.mostrarCuentaAtras} disabled={relojPendiente}
+              onChange={(event) => void cambiarReloj(event.target.checked)} />
+          </label>
+          <p role="status" className="text-sm text-alumno-texto-suave">{mensajeReloj}</p>
         </section>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      {tema.permiteCambiarColores && <div className="flex flex-wrap items-center justify-end gap-3">
         <p role="status" aria-live="polite" className="text-lg font-bold">
           {estado === "guardado" && (
             <span className="text-alumno-primario">✓ Guardado</span>
@@ -272,10 +247,10 @@ export default function MisColores() {
           disabled={!hayCambios || estado === "guardando"}
           className="flex min-h-16 items-center gap-3 rounded-2xl bg-alumno-primario px-4 sm:px-8 text-lg font-bold text-alumno-sobre-primario hover:bg-alumno-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span aria-hidden>✓</span>
+          <IconoAccion nombre="guardar" />
           {estado === "guardando" ? "Guardando…" : "Guardar"}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

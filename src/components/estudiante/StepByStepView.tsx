@@ -1,5 +1,8 @@
 "use client";
 
+import IconoAccion from "@/components/IconoAccion";
+import { useTema } from "@/components/TemaProvider";
+import CuentaAtras from "./CuentaAtras";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,12 +27,12 @@ type ActivityStep = {
   audioUrl: string | null;
 };
 
-const FORMATS: { id: Format; label: string }[] = [
-  { id: "pictograma", label: "Pictograma" },
-  { id: "video", label: "Vídeo" },
-  { id: "audio", label: "Audio" },
-  { id: "literal", label: "Descripción literal" },
-];
+const FORMATS = [
+  { id: "pictograma", label: "Pictograma", icono: "imagen" },
+  { id: "video", label: "Vídeo", icono: "video" },
+  { id: "audio", label: "Audio", icono: "audio" },
+  { id: "literal", label: "Texto", icono: "texto" },
+] as const;
 
 function formatTime(timestamp: number) {
   return new Intl.DateTimeFormat("es-ES", {
@@ -170,7 +173,7 @@ function AudioPlayer({ text, src }: { text: string; src: string | null }) {
           onClick={toggleSpeech}
           type="button"
         >
-          {isSpeaking ? "Detener" : "Escuchar"}
+          <IconoAccion nombre={isSpeaking ? "cerrar" : "audio"} />
         </button>
         <div aria-hidden="true" className="flex h-12 flex-1 items-center gap-1">
           {[18, 30, 40, 24, 35, 44, 26, 36, 20, 32, 16, 25].map(
@@ -238,6 +241,7 @@ export default function StepByStepView({
   );
   const pictogramas = usePictogramas([selectedStep?.imagenId, detail?.imagenId]);
   const finishMutation = useMutation(api.realizaciones.terminar);
+  const { mostrarCuentaAtras } = useTema();
   const [format, setFormat] = useState<Format>("pictograma");
   const [isSaving, setIsSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -335,7 +339,7 @@ export default function StepByStepView({
           className="rounded-xl bg-alumno-primario px-6 py-3 font-bold text-alumno-sobre-primario"
           href="/hoy"
         >
-          Volver a hoy
+          <IconoAccion nombre="volver" /> Volver a hoy
         </Link>
       </div>
     );
@@ -343,7 +347,7 @@ export default function StepByStepView({
 
   return (
       <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-alumno-fondo px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
-        <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[1fr_minmax(0,2fr)_1fr]">
           <Link
             className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl border-2 border-alumno-borde bg-alumno-superficie px-3 text-sm font-bold text-alumno-texto hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-5 sm:text-base"
             href="/hoy"
@@ -354,13 +358,16 @@ export default function StepByStepView({
             Volver a hoy
           </Link>
 
-          <div className="text-center">
+          <div className="col-span-2 row-start-2 text-center sm:col-span-1 sm:row-start-1">
             <h1 className="text-lg font-extrabold leading-tight text-alumno-texto sm:text-2xl">
               {activityTitle}
             </h1>
             <p className="text-sm text-alumno-texto-suave sm:text-base">
               {schedule}
             </p>
+            {mostrarCuentaAtras && detail?.hInicioReal !== undefined && detail.hFinReal === undefined && (
+              <CuentaAtras fin={detail.fFinProgramada} />
+            )}
           </div>
 
           <span className="justify-self-end rounded-xl bg-alumno-acento/20 px-3 py-3 text-sm font-extrabold text-alumno-texto sm:px-5 sm:text-base">
@@ -391,9 +398,9 @@ export default function StepByStepView({
 
         <section
           aria-label={`Paso ${stepNumber}: ${step.title}`}
-          className="grid min-h-0 flex-1 grid-cols-1 items-center gap-5 overflow-hidden py-4 md:grid-cols-[1.05fr_0.95fr] md:gap-8 lg:gap-12"
+          className="mx-auto grid min-h-0 w-full max-w-3xl flex-1 content-center gap-3 overflow-y-auto py-4 text-center"
         >
-          <div className="flex min-h-0 items-center justify-center">
+          {format !== "literal" && <div className="flex items-center justify-center">
             {format === "pictograma" && (
               <Pictogram pictogram={step.pictogram} />
             )}
@@ -404,23 +411,13 @@ export default function StepByStepView({
                 text={`${step.title}. ${step.description}`}
               />
             )}
-            {format === "literal" && (
-              <div className="w-full max-w-[520px] rounded-3xl border-2 border-alumno-borde bg-alumno-superficie p-6 sm:p-8">
-                <p className="text-sm font-bold uppercase tracking-wide text-alumno-texto-suave">
-                  Instrucción
-                </p>
-                <p className="mt-4 text-2xl font-semibold leading-relaxed text-alumno-texto sm:text-3xl">
-                  {step.title}. {step.description}
-                </p>
-              </div>
-            )}
-          </div>
+          </div>}
 
-          <div className="flex min-h-0 flex-col justify-center">
+          <div className="flex flex-col items-center">
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-4xl lg:text-[42px]">
               {step.title}
             </h2>
-            {step.description && (
+            {format === "literal" && step.description && (
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-alumno-texto-suave sm:text-xl">
                 {step.description}
               </p>
@@ -429,10 +426,10 @@ export default function StepByStepView({
         </section>
 
         <footer className="flex shrink-0 flex-col gap-3 border-t border-alumno-borde pt-3 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="mb-2 text-sm font-semibold text-alumno-texto-apagado">
-              Cambiar formato
-            </p>
+          <details>
+            <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold text-alumno-texto">
+              <IconoAccion nombre="imagen" /> Cambiar formato
+            </summary>
             <div
               aria-label="Formato de la tarea"
               className="grid grid-cols-2 gap-2 sm:grid-cols-4"
@@ -452,21 +449,21 @@ export default function StepByStepView({
                     onClick={() => setFormat(item.id)}
                     type="button"
                   >
-                    <span>{item.label}</span>
+                    <IconoAccion nombre={item.icono} /><span>{item.label}</span>
                     {isSelected && <span aria-hidden="true">✓</span>}
                   </button>
                 );
               })}
             </div>
-          </div>
+          </details>
 
-          <div className="flex shrink-0 justify-end gap-2 sm:gap-3">
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 sm:gap-3">
             {stepNumber > 1 && (
               <Link
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-alumno-primario bg-alumno-superficie px-4 text-sm font-bold text-alumno-primario hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-6 sm:text-base"
                 href={previousStepHref}
               >
-                <span aria-hidden="true">‹</span>
+                <IconoAccion nombre="volver" />
                 Anterior
               </Link>
             )}
@@ -485,9 +482,7 @@ export default function StepByStepView({
                 : stepNumber === totalSteps
                   ? "Termino"
                   : "Siguiente"}
-              <span aria-hidden="true">
-                {stepNumber === totalSteps ? "✓" : "→"}
-              </span>
+              <IconoAccion nombre={stepNumber === totalSteps ? "guardar" : "continuar"} />
             </button>
           </div>
           {actionError && (

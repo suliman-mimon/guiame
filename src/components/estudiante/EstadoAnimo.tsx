@@ -1,5 +1,6 @@
 "use client";
 
+import IconoAccion from "@/components/IconoAccion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
@@ -173,10 +174,10 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           Esta pantalla no está activada en tu configuración.
         </p>
         <Link
-          className="rounded-xl bg-alumno-primario px-6 py-3 font-bold text-white transition hover:bg-alumno-primario-hover"
+          className="inline-flex items-center gap-2 rounded-xl bg-alumno-primario px-6 py-3 font-bold text-white transition hover:bg-alumno-primario-hover"
           href="/hoy"
         >
-          Volver a Hoy
+          <IconoAccion nombre="volver" /> Volver a Hoy
         </Link>
       </div>
     );
@@ -184,8 +185,8 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
   const emocionesVisibles = estadoAnimo?.emociones ?? [];
   const guardadaHoy = estadoAnimo?.guardada ?? null;
-  const emocionActiva = guardadaHoy?.emocionId ?? seleccionada;
-  const puedeGuardar = guardadaHoy === null && seleccionada !== null && !guardando;
+  const emocionActiva = seleccionada ?? guardadaHoy?.emocionId;
+  const puedeGuardar = seleccionada !== null && seleccionada !== guardadaHoy?.emocionId && !guardando;
 
   async function handleGuardar() {
     if (!puedeGuardar || seleccionada === null) return;
@@ -196,6 +197,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
         fechaRegistro: fechaHoy,
         emocionId: seleccionada,
       });
+      setSeleccionada(null);
     } catch (error) {
       setErrorGuardado(
         error instanceof Error
@@ -208,14 +210,13 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
       <header className="mb-6 shrink-0">
         <h1 className="text-3xl font-extrabold tracking-tight text-alumno-texto sm:text-4xl">
           Mi estado de ánimo
         </h1>
         <p className="mt-1.5 text-base font-medium text-alumno-texto-suave">
-          ¿Cómo te sientes ahora? Elige una cara. Puedes cambiarla y guardar de
-          nuevo; solo se conserva la última del día.
+          ¿Cómo te sientes? Elige una cara. Puedes cambiarla hoy.
         </p>
       </header>
 
@@ -248,7 +249,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
                   ? `border-4 ${colores?.bordeSeleccionado ?? "border-alumno-primario"} ${colores?.fondoSeleccionado ?? "bg-alumno-superficie-hecha"} shadow-md`
                   : `border-2 ${colores?.borde ?? "border-alumno-borde-campo"} ${colores?.fondo ?? "bg-alumno-superficie"} hover:scale-[1.01] hover:shadow-sm`
               }`}
-              disabled={guardando || guardadaHoy !== null}
+              disabled={guardando}
               key={item._id}
               onClick={() => setSeleccionada(item._id)}
               type="button"
@@ -277,7 +278,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           {guardadaHoy !== null && (
             <p className="text-lg font-bold text-alumno-primario" role="status">
               ✓ Hoy has registrado: {guardadaHoy.nombre.toLocaleLowerCase("es-ES")}.
-              Puedes volver a registrar cómo te sientes mañana.
+
             </p>
           )}
           {errorGuardado !== null && (
@@ -293,14 +294,8 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           onClick={handleGuardar}
           type="button"
         >
-          <span aria-hidden="true">✓</span>
-          <span>
-            {guardando
-              ? "Guardando…"
-              : guardadaHoy !== null
-                ? "Guardado"
-                : "Guardar"}
-          </span>
+          <IconoAccion nombre="guardar" />
+          <span>{guardando ? "Guardando…" : "Guardar"}</span>
         </button>
       </footer>
     </div>

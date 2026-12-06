@@ -41,6 +41,7 @@ export type Tema = Omit<ConfiguracionVisual, "estudianteId"> & {
 export const TEMA_POR_DEFECTO: Omit<Tema, "cargando"> = {
   paletaColor: "crema",
   escalaLetra: "normal",
+  mostrarCuentaAtras: false,
   mostrarPictograma: true,
   mostrarTexto: true,
   mostrarVideo: false,
