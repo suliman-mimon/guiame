@@ -83,10 +83,6 @@ export default function StudentSidebar() {
   );
   const permiteVerSemana =
     config === undefined ? false : (config?.permiteVerSemana ?? true);
-  // GM-37: «Mis colores» solo aparece si el tutor lo permite (GM-48).
-  const permiteCambiarColores =
-    config === undefined ? false : (config?.permiteCambiarColores ?? false);
-
   const permiteDecirComoSeSiente =
   config === undefined ? false : (config?.permiteDecirComoSeSiente ?? true);
 
@@ -110,7 +106,6 @@ export default function StudentSidebar() {
           {navigation.map((item) => {
             if (item.href === "/hoy/semana" && !permiteVerSemana) return null;
             if (item.href === "/hoy/animo" && !permiteDecirComoSeSiente) return null;
-            if (item.href === "/hoy/colores" && !permiteCambiarColores) return null;
 
             const active =
               item.href === "/hoy"

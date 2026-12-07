@@ -5,6 +5,8 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
+import IconoAccion from "@/components/IconoAccion";
+import CuentaAtras from "./CuentaAtras";
 import CelebrationOverlay from "@/components/estudiante/CelebrationOverlay";
 import NuevaTarea from "@/components/estudiante/NuevaTarea";
 import { usePictogramas } from "@/components/estudiante/pictogramas";
@@ -15,6 +17,7 @@ type Period = "morning" | "afternoon";
 type Activity = {
   id: Id<"realizaciones">;
   startTime: string;
+  finPrevisto: number;
   title: string;
   completionText: string;
   status: "pending" | "in_progress" | "completed";
@@ -151,6 +154,7 @@ export default function AgendaHoy({
       (agenda ?? []).map((activity) => ({
         id: activity.realizacionId,
         startTime: formatTime(activity.fInicioProgramada),
+        finPrevisto: activity.fFinProgramada,
         title: activity.titulo,
         completionText: `la actividad «${activity.titulo}»`,
         imagenId: activity.imagenId,
@@ -280,14 +284,14 @@ export default function AgendaHoy({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
       {configuracion?.permiteCrearTareas && (
         <button
-          className="mb-2 min-h-12 shrink-0 self-end rounded-xl bg-alumno-primario px-4 font-bold text-alumno-sobre-primario"
+          className="mb-2 flex min-h-12 shrink-0 items-center gap-2 self-end rounded-xl bg-alumno-primario px-4 font-bold text-alumno-sobre-primario"
           onClick={() => setMostrarNuevaTarea(true)}
           type="button"
         >
-          Nueva tarea
+          <IconoAccion nombre="crear" /> Nueva tarea
         </button>
       )}
       <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
@@ -376,7 +380,7 @@ export default function AgendaHoy({
                 pictograma ? (
                   <img
                     alt=""
-                    className={`col-start-1 row-start-1 h-9 w-9 rounded-xl bg-white sm:h-14 sm:w-14 object-contain p-1 ${
+                    className={`col-start-1 row-start-1 size-14 rounded-xl bg-white sm:size-20 object-contain p-1 ${
                       isDone ? "opacity-60 grayscale" : ""
                     }`}
                     height={56}
@@ -386,15 +390,15 @@ export default function AgendaHoy({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="col-start-1 row-start-1 h-9 w-9 rounded-xl bg-alumno-superficie-hecha sm:h-14 sm:w-14"
-                  />
+                    className="col-start-1 row-start-1 flex size-14 items-center justify-center rounded-xl bg-alumno-superficie-hecha sm:size-20"
+                  ><IconoAccion nombre="tarea" /></span>
                 )
               )}
               <div className="col-start-2 row-start-1 min-w-0">
                 <p
                   className={`break-words text-base font-bold sm:text-xl ${
                     isDone ? "text-alumno-texto-apagado" : "text-alumno-texto"
-                  } ${tema.mostrarTexto ? "" : "sr-only"}`}
+                  } ${tema.mostrarTexto || !pictograma ? "" : "sr-only"}`}
                 >
                   {activity.title}
                 </p>
@@ -410,6 +414,7 @@ export default function AgendaHoy({
                     </span>
                   )}
                 </div>
+                {isCurrent && tema.mostrarCuentaAtras && <CuentaAtras fin={activity.finPrevisto} />}
               </div>
               <time
                 className="col-start-3 row-start-1 justify-self-end text-lg font-extrabold tabular-nums text-alumno-texto sm:text-2xl"
@@ -436,7 +441,7 @@ export default function AgendaHoy({
                   }
                   type="button"
                 >
-                  Continuar <span aria-hidden="true">→</span>
+                  <IconoAccion nombre="continuar" /> Continuar
                 </button>
               )}
               {isNext && (
@@ -448,7 +453,7 @@ export default function AgendaHoy({
                   type="button"
                 >
                   {pendingId === activity.id ? "Guardando…" : "Empiezo"}{" "}
-                  <span aria-hidden="true">→</span>
+                  <IconoAccion nombre="video" />
                 </button>
               )}
             </li>

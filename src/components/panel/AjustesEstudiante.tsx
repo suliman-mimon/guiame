@@ -28,9 +28,9 @@ const PALETAS: { id: Paleta; nombre: string; detalle: string }[] = [
 ];
 
 const LETRAS: { id: Letra; nombre: string; porcentaje: string; muestra: string }[] = [
-  { id: "normal", nombre: "Normal", porcentaje: "100 %", muestra: "text-xl" },
-  { id: "grande", nombre: "Grande", porcentaje: "125 %", muestra: "text-2xl" },
-  { id: "muy_grande", nombre: "Muy grande", porcentaje: "150 %", muestra: "text-3xl" },
+  { id: "pequena", nombre: "Pequeño", porcentaje: "87,5 %", muestra: "text-xl" },
+  { id: "normal", nombre: "Normal", porcentaje: "100 %", muestra: "text-2xl" },
+  { id: "grande", nombre: "Grande", porcentaje: "125 %", muestra: "text-3xl" },
 ];
 
 const FORMATOS: { id: Formato; nombre: string; icono: string }[] = [
@@ -348,6 +348,6 @@ function Formulario({ estudianteId }: { estudianteId: Id<"estudiantes"> }) {
 
 // En la vista previa no se toca <html>, así que la escala se simula aquí.
 function escalaPx(letra: Letra, base: number) {
-  const factor = letra === "grande" ? 1.25 : letra === "muy_grande" ? 1.5 : 1;
+  const factor = letra === "grande" ? 1.25 : letra === "pequena" ? 0.875 : 1;
   return `${base * factor}px`;
 }

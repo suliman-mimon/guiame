@@ -1,5 +1,7 @@
 "use client";
 
+import IconoAccion from "@/components/IconoAccion";
+import { useTema } from "@/components/TemaProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useConvexAuth, useQuery } from "convex/react";
@@ -214,6 +216,7 @@ export default function AgendaSemana({
       ? { inicio, fin }
       : "skip",
   );
+  const { mostrarPictograma } = useTema();
   const pictogramas = usePictogramas((agenda ?? []).map((a) => a.imagenId));
 
   useEffect(() => {
@@ -289,7 +292,7 @@ export default function AgendaSemana({
           className="rounded-xl bg-alumno-primario px-6 py-3 font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover"
           href="/hoy"
         >
-          Volver a Hoy
+          <IconoAccion nombre="volver" /> Volver a Hoy
         </Link>
       </div>
     );
@@ -416,8 +419,8 @@ export default function AgendaSemana({
                             key={activity.id}
                             title={activity.title}
                           >
-                            <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                            {mostrarPictograma && <span
+                              className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${
                                 isDone
                                   ? "bg-alumno-primario/15 text-alumno-primario"
                                   : "bg-alumno-superficie-hecha text-alumno-texto"
@@ -426,7 +429,7 @@ export default function AgendaSemana({
                               {pictogramas.get(activity.imagenId) ? (
                                 <img
                                   alt=""
-                                  className="h-7 w-7 rounded-lg bg-white object-contain p-0.5"
+                                  className="size-10 rounded-lg bg-white object-contain p-0.5"
                                   height={28}
                                   src={pictogramas.get(activity.imagenId)!.url}
                                   width={28}
@@ -434,7 +437,8 @@ export default function AgendaSemana({
                               ) : (
                                 <ActivityIcon completed={isDone} />
                               )}
-                            </span>
+                            </span>}
+                            {!mostrarPictograma && <span className="min-w-0 break-words text-sm">{activity.title}</span>}
                             <span className="text-base font-extrabold tabular-nums text-alumno-texto">
                               {activity.startTimeLabel}
                             </span>

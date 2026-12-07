@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { registrar, miEstado } from "../convex/estadosEmocionales.ts";
+import { actualizarMiCuentaAtras, miConfiguracion } from "../convex/configuracionesVisuales.ts";
+import { sugerirPictogramas } from "../src/components/estudiante/sugerirPictogramas.ts";
 import { modificar } from "../convex/actividades.ts";
 import { asignar, miAgenda, obtenerDetalle } from "../convex/realizaciones.ts";
 import { catalogo, crear } from "../convex/tareasAlumno.ts";
@@ -50,6 +53,8 @@ function preparar(t) {
         tipoActividad: "academica",
       },
     ],
+    estadosEmocionales: [],
+    catalogoEmociones: [{ _id: "feliz", nombre: "Feliz", orden: 0 }, { _id: "triste", nombre: "Triste", orden: 1 }],
     realizaciones: [],
     pasos: [],
   };
@@ -60,6 +65,9 @@ function preparar(t) {
       const _id = `${tabla}-${datos[tabla].length}`;
       datos[tabla].push({ _id, ...campos });
       return _id;
+    },
+    patch: async (tabla, id, cambios) => {
+      Object.assign(datos[tabla].find((doc) => doc._id === id), cambios);
     },
     query: (tabla) => ({
       take: async (n) => datos[tabla].slice(0, n),
@@ -79,8 +87,9 @@ function preparar(t) {
             return condiciones;
           },
         };
-        seleccionar(condiciones);
+        seleccionar?.(condiciones);
         return {
+          order: () => ({ take: async (n) => filas.slice(0, n) }),
           unique: async () => filas[0] ?? null,
           collect: async () => filas,
         };
@@ -265,4 +274,37 @@ test("una sesión cancelada no ocupa el horario ni reaparece en la agenda", asyn
   assert.equal(datos.realizaciones.length, 2);
   assert.equal(datos.pasos.length, 1);
   assert.equal(datos.actividades.length, 2);
+});
+
+test("cambiar la emoción del mismo día actualiza el registro y respeta permisos", async (t) => {
+  const { contexto, datos } = preparar(t);
+  const ctx = contexto("alumna");
+  const fechaRegistro = "2026-11-27";
+  await registrar._handler(ctx, { fechaRegistro, emocionId: "feliz" });
+  await registrar._handler(ctx, { fechaRegistro, emocionId: "triste" });
+  assert.equal(datos.estadosEmocionales.length, 1);
+  assert.equal((await miEstado._handler(ctx, { fechaRegistro })).guardada.nombre, "Triste");
+  datos.configuracionesVisuales[0].permiteDecirComoSeSiente = false;
+  await assert.rejects(registrar._handler(ctx, { fechaRegistro, emocionId: "feliz" }), /activada/);
+  assert.equal(datos.estadosEmocionales[0].emocionId, "triste");
+});
+
+test("la cuenta atrás se guarda por alumno y una escala antigua conserva compatibilidad", async (t) => {
+  const { contexto, datos } = preparar(t);
+  datos.configuracionesVisuales[0].escalaLetra = "muy_grande";
+  const ctx = contexto("alumna");
+  assert.equal((await miConfiguracion._handler(ctx, {})).mostrarCuentaAtras, false);
+  assert.equal((await miConfiguracion._handler(ctx, {})).escalaLetra, "grande");
+  await actualizarMiCuentaAtras._handler(ctx, { mostrarCuentaAtras: true });
+  assert.equal((await miConfiguracion._handler(ctx, {})).mostrarCuentaAtras, true);
+  assert.equal(datos.configuracionesVisuales[1].mostrarCuentaAtras, undefined);
+  await assert.rejects(actualizarMiCuentaAtras._handler(contexto("tutor"), { mostrarCuentaAtras: true }));
+});
+
+test("gym y gimnasio ofrecen pictogramas de ejercicio del catálogo", () => {
+  const catalogo = [{ nombre: "Comedor" }, { nombre: "Educación física" }, { nombre: "Deporte" }];
+  const opciones = [catalogo[1], catalogo[2]];
+  assert.deepEqual(sugerirPictogramas(catalogo, "Ir al gym"), opciones);
+  assert.deepEqual(sugerirPictogramas(catalogo, "Gimnasio"), opciones);
+  assert.deepEqual(sugerirPictogramas(catalogo, "Sin coincidencias"), []);
 });

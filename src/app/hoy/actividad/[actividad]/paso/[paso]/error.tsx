@@ -1,5 +1,6 @@
 "use client";
 
+import IconoAccion from "@/components/IconoAccion";
 import Link from "next/link";
 
 export default function StepError({
@@ -16,17 +17,17 @@ export default function StepError({
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <button
-          className="rounded-xl border-2 border-alumno-primario px-5 py-3 font-bold text-alumno-primario"
+          className="inline-flex items-center gap-2 rounded-xl border-2 border-alumno-primario px-5 py-3 font-bold text-alumno-primario"
           onClick={reset}
           type="button"
         >
-          Reintentar
+          <IconoAccion nombre="continuar" /> Reintentar
         </button>
         <Link
-          className="rounded-xl bg-alumno-primario px-5 py-3 font-bold text-alumno-sobre-primario"
+          className="inline-flex items-center gap-2 rounded-xl bg-alumno-primario px-5 py-3 font-bold text-alumno-sobre-primario"
           href="/hoy"
         >
-          Volver a hoy
+          <IconoAccion nombre="volver" /> Volver a hoy
         </Link>
       </div>
     </div>
