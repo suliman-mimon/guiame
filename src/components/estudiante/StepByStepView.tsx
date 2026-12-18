@@ -442,7 +442,7 @@ export default function StepByStepView({
                     aria-pressed={isSelected}
                     className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 px-3 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-4 sm:text-base ${
                       isSelected
-                        ? "border-alumno-acento bg-alumno-acento text-alumno-texto"
+                        ? "border-alumno-acento bg-alumno-acento text-alumno-sobre-acento"
                         : "border-alumno-primario bg-alumno-superficie text-alumno-primario hover:bg-alumno-superficie-hecha"
                     }`}
                     key={item.id}
@@ -470,7 +470,7 @@ export default function StepByStepView({
             <button
               className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-8 sm:text-base ${
                 stepNumber === totalSteps
-                  ? "bg-alumno-acento text-alumno-texto hover:bg-alumno-acento/90"
+                  ? "bg-alumno-acento text-alumno-sobre-acento hover:bg-alumno-acento/90"
                   : "bg-alumno-primario text-alumno-sobre-primario hover:bg-alumno-primario-hover"
               }`}
               disabled={isSaving}

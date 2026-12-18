@@ -174,7 +174,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           Esta pantalla no está activada en tu configuración.
         </p>
         <Link
-          className="inline-flex items-center gap-2 rounded-xl bg-alumno-primario px-6 py-3 font-bold text-white transition hover:bg-alumno-primario-hover"
+          className="inline-flex items-center gap-2 rounded-xl bg-alumno-primario px-6 py-3 font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover"
           href="/hoy"
         >
           <IconoAccion nombre="volver" /> Volver a Hoy
@@ -289,7 +289,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
         </div>
 
         <button
-          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-alumno-primario px-8 py-3 text-lg font-extrabold text-white transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/25 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-alumno-primario px-8 py-3 text-lg font-extrabold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/25 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!puedeGuardar}
           onClick={handleGuardar}
           type="button"

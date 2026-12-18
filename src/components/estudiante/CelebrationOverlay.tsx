@@ -181,7 +181,7 @@ export default function CelebrationOverlay({
                     <p className="text-lg font-bold text-alumno-texto sm:text-xl">
                       {next.title}
                     </p>
-                    <span className="shrink-0 rounded-full bg-alumno-acento px-2.5 py-0.5 text-sm font-bold text-alumno-texto">
+                    <span className="shrink-0 rounded-full bg-alumno-acento px-2.5 py-0.5 text-sm font-bold text-alumno-sobre-acento">
                       Siguiente
                     </span>
                   </div>
