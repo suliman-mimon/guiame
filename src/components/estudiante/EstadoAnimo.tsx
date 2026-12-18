@@ -57,7 +57,7 @@ function EmocionIcon({ orden }: { orden: number }) {
   return (
     <svg
       aria-hidden="true"
-      className="h-14 w-14 shrink-0 text-emocion-texto"
+      className="h-10 w-10 shrink-0 text-emocion-texto sm:h-14 sm:w-14"
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
@@ -210,22 +210,22 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
   }
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-      <header className="mb-6 shrink-0">
-        <h1 className="text-3xl font-extrabold tracking-tight text-alumno-texto sm:text-4xl">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden">
+      <header className="mb-3 shrink-0 sm:mb-4">
+        <h1 className="text-2xl font-extrabold tracking-tight text-alumno-texto sm:text-4xl">
           Mi estado de ánimo
         </h1>
-        <p className="mt-1.5 text-base font-medium text-alumno-texto-suave">
+        <p className="mt-1 text-sm font-medium text-alumno-texto-suave sm:text-base">
           ¿Cómo te sientes? Elige una cara. Puedes cambiarla hoy.
         </p>
       </header>
 
       <div
         aria-label="Opciones de estado de ánimo"
-        className={`grid flex-1 content-start gap-4 ${
+        className={`grid min-h-0 flex-1 gap-2.5 overflow-hidden sm:gap-4 ${
           emocionesVisibles.length <= 3
-            ? "grid-cols-1 sm:grid-cols-3"
-            : "grid-cols-2 sm:grid-cols-3"
+            ? "grid-cols-1 grid-rows-3 sm:grid-cols-3 sm:grid-rows-1"
+            : "grid-cols-2 grid-rows-3 sm:grid-cols-3 sm:grid-rows-2"
         }`}
         data-fecha={fechaHoy}
         role="group"
@@ -244,7 +244,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
           return (
             <button
               aria-pressed={isSelected}
-              className={`relative flex min-h-[168px] flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/30 ${
+              className={`relative flex h-full min-h-0 flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-center transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/30 sm:gap-3 sm:p-5 ${
                 isSelected
                   ? `border-4 ${colores?.bordeSeleccionado ?? "border-alumno-primario"} ${colores?.fondoSeleccionado ?? "bg-alumno-superficie-hecha"} shadow-md`
                   : `border-2 ${colores?.borde ?? "border-alumno-borde-campo"} ${colores?.fondo ?? "bg-alumno-superficie"} hover:scale-[1.01] hover:shadow-sm`
@@ -257,7 +257,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
               {isSelected && (
                 <span
                   aria-hidden="true"
-                  className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-base font-extrabold text-emocion-texto-insignia ${colores?.insignia ?? "bg-alumno-primario"}`}
+                  className={`absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full text-sm font-extrabold text-emocion-texto-insignia sm:right-3 sm:top-3 sm:h-8 sm:w-8 sm:text-base ${colores?.insignia ?? "bg-alumno-primario"}`}
                 >
                   ✓
                 </span>
@@ -265,7 +265,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
 
               <EmocionIcon orden={item.orden} />
 
-              <span className="text-xl font-extrabold text-emocion-texto">
+              <span className="text-base font-extrabold capitalize text-emocion-texto sm:text-xl">
                 {item.nombre}
               </span>
             </button>
@@ -273,12 +273,11 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
         })}
       </div>
 
-      <footer className="mt-6 flex shrink-0 flex-wrap items-center justify-between gap-4">
+      <footer className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-3 sm:mt-4">
         <div aria-live="polite" className="min-h-6">
           {guardadaHoy !== null && (
-            <p className="text-lg font-bold text-alumno-primario" role="status">
+            <p className="text-base font-bold text-alumno-primario sm:text-lg" role="status">
               ✓ Hoy has registrado: {guardadaHoy.nombre.toLocaleLowerCase("es-ES")}.
-
             </p>
           )}
           {errorGuardado !== null && (
@@ -289,7 +288,7 @@ export default function EstadoAnimo({ fechaHoy }: { fechaHoy: string }) {
         </div>
 
         <button
-          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-alumno-primario px-8 py-3 text-lg font-extrabold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/25 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-alumno-primario px-6 py-2.5 text-base font-extrabold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/25 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-14 sm:px-8 sm:text-lg"
           disabled={!puedeGuardar}
           onClick={handleGuardar}
           type="button"

@@ -10,14 +10,13 @@ import TemaProvider, {
   type ConfiguracionVisual,
 } from "@/components/TemaProvider";
 
-// GM-37 · «Mis colores» (HU-07): el alumno elige su paleta y su tamaño de letra,
-// como en Figma. Solo si el tutor le ha dado el permiso «Cambiar sus colores»
-// (GM-48); si no, se le explica que se lo pida. Al pulsar Guardar se llama a
-// configuracionesVisuales.actualizarMisColores y el TemaProvider (GM-35) aplica
-// el cambio a toda su app sin recargar.
+// GM-37 · «Mis colores» / «Preferencias» (HU-07): el alumno elige su paleta,
+// su tamaño de letra (si el tutor le da permiso) y si quiere ver la cuenta
+// atrás. Organizado en pestañas para evitar scroll en cualquier pantalla.
 
 type Paleta = ConfiguracionVisual["paletaColor"];
 type Letra = ConfiguracionVisual["escalaLetra"];
+type Pestana = "colores" | "letra" | "reloj";
 
 const PALETAS: { id: Paleta; nombre: string; detalle: string }[] = [
   { id: "crema", nombre: "Crema", detalle: "La de siempre" },
@@ -41,20 +40,39 @@ const LETRAS: {
   { id: "grande", nombre: "Grande", porcentaje: "125 %", muestra: "text-3xl" },
 ];
 
-const tarjeta =
-  "group min-w-0 rounded-2xl border-2 border-alumno-borde-campo bg-alumno-superficie";
-const selector =
-  "flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded-xl p-4 font-bold text-alumno-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alumno-primario";
+const PESTANAS: {
+  id: Pestana;
+  nombre: string;
+  icono: "imagen" | "texto" | "reloj";
+}[] = [
+  { id: "colores", nombre: "Colores", icono: "imagen" },
+  { id: "letra", nombre: "Letra", icono: "texto" },
+  { id: "reloj", nombre: "Cuenta atrás", icono: "reloj" },
+];
 
 export default function MisColores() {
   const tema = useTema();
   const guardarEnServidor = useMutation(
     api.configuracionesVisuales.actualizarMisColores,
   );
+  const actualizarCuenta = useMutation(
+    api.configuracionesVisuales.actualizarMiCuentaAtras,
+  );
 
-  const actualizarCuenta = useMutation(api.configuracionesVisuales.actualizarMiCuentaAtras);
+  const [pestana, setPestana] = useState<Pestana>("colores");
   const [relojPendiente, setRelojPendiente] = useState(false);
   const [mensajeReloj, setMensajeReloj] = useState("");
+  const [paleta, setPaleta] = useState<Paleta>(tema.paletaColor);
+  const [letra, setLetra] = useState<Letra>(tema.escalaLetra);
+  const [estado, setEstado] = useState<"" | "guardando" | "guardado" | "error">(
+    "",
+  );
+
+  useEffect(() => {
+    setPaleta(tema.paletaColor);
+    setLetra(tema.escalaLetra);
+  }, [tema.paletaColor, tema.escalaLetra]);
+
   async function cambiarReloj(activado: boolean) {
     setRelojPendiente(true);
     setMensajeReloj("");
@@ -68,26 +86,19 @@ export default function MisColores() {
     }
   }
 
-  const [paleta, setPaleta] = useState<Paleta>(tema.paletaColor);
-  const [letra, setLetra] = useState<Letra>(tema.escalaLetra);
-  const [estado, setEstado] = useState<"" | "guardando" | "guardado" | "error">(
-    "",
-  );
-
-  // Cuando llega la configuración del servidor (o el tutor la cambia), se
-  // parte de ella.
-  useEffect(() => {
-    setPaleta(tema.paletaColor);
-    setLetra(tema.escalaLetra);
-  }, [tema.paletaColor, tema.escalaLetra]);
-
   if (tema.cargando) {
-    return <p className="text-xl text-alumno-texto-suave">Cargando…</p>;
+    return (
+      <p
+        className="flex flex-1 items-center justify-center text-xl text-alumno-texto-suave"
+        role="status"
+      >
+        Cargando…
+      </p>
+    );
   }
 
-  const nombrePaleta = PALETAS.find((opcion) => opcion.id === paleta)?.nombre;
-  const nombreLetra = LETRAS.find((opcion) => opcion.id === letra)?.nombre;
   const hayCambios = paleta !== tema.paletaColor || letra !== tema.escalaLetra;
+  const pestanaActiva: Pestana = tema.permiteCambiarColores ? pestana : "reloj";
 
   async function guardar() {
     setEstado("guardando");
@@ -100,31 +111,58 @@ export default function MisColores() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-3">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 overflow-hidden">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold text-alumno-texto sm:text-4xl">
+          Preferencias
+        </h1>
         <Link
           href="/hoy"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-2 font-bold text-alumno-primario underline focus-visible:outline-2 focus-visible:outline-alumno-primario"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-alumno-borde-campo bg-alumno-superficie px-3 text-base font-bold text-alumno-primario transition hover:border-alumno-primario"
         >
           <IconoAccion nombre="volver" /> Volver a hoy
         </Link>
-        <h1 className="text-4xl font-bold text-alumno-texto">Preferencias</h1>
-
       </header>
 
-      <div className="grid w-full max-w-2xl items-start gap-4">
-        {tema.permiteCambiarColores && <>
-        <details className={tarjeta}>
-          <summary className={selector}>
-            <span className="flex items-center gap-2"><IconoAccion nombre="imagen" /> Colores</span>
-            <span className="text-sm font-normal text-alumno-texto-suave">
-              {nombrePaleta}
-            </span>
-            <span aria-hidden="true" className="group-open:rotate-180">
-              ⌄
-            </span>
-          </summary>
-          <div className="grid gap-3 p-3 sm:grid-cols-2">
+      {tema.permiteCambiarColores && (
+        <div
+          aria-label="Secciones de preferencias"
+          className="grid shrink-0 grid-cols-3 gap-2 rounded-2xl bg-alumno-lateral p-1.5"
+          role="tablist"
+        >
+          {PESTANAS.map((item) => {
+            const activa = pestanaActiva === item.id;
+            return (
+              <button
+                key={item.id}
+                aria-controls={`panel-${item.id}`}
+                aria-selected={activa}
+                className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:text-base ${
+                  activa
+                    ? "bg-alumno-primario text-alumno-sobre-primario"
+                    : "text-alumno-texto-secundario hover:bg-alumno-superficie-hecha"
+                }`}
+                id={`tab-${item.id}`}
+                onClick={() => setPestana(item.id)}
+                role="tab"
+                type="button"
+              >
+                <IconoAccion nombre={item.icono} />
+                <span className="truncate">{item.nombre}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-hidden">
+        {pestanaActiva === "colores" && tema.permiteCambiarColores && (
+          <section
+            aria-labelledby="tab-colores"
+            className="grid h-full min-h-0 grid-cols-1 grid-rows-4 gap-2 sm:grid-cols-2 sm:grid-rows-2 sm:gap-3"
+            id="panel-colores"
+            role="tabpanel"
+          >
             {PALETAS.map((p) => {
               const elegida = paleta === p.id;
               return (
@@ -137,53 +175,61 @@ export default function MisColores() {
                     setPaleta(p.id);
                     setEstado("");
                   }}
-                  className={`flex min-w-0 flex-col gap-3 rounded-2xl border-4 p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alumno-primario ${
+                  className={`flex h-full min-h-0 min-w-0 flex-col justify-center gap-1.5 rounded-2xl border-4 p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alumno-primario sm:gap-2 sm:p-4 ${
                     elegida
-                      ? "border-alumno-primario bg-alumno-superficie-hecha"
-                      : "border-alumno-borde-campo bg-alumno-superficie hover:bg-alumno-superficie-hecha"
+                      ? "border-alumno-primario bg-alumno-primario text-alumno-sobre-primario"
+                      : "border-alumno-borde-campo bg-alumno-superficie text-alumno-texto hover:bg-alumno-superficie-hecha"
                   }`}
                 >
-                  {/* Muestra de la paleta con sus propios colores */}
                   <TemaProvider
                     configuracion={{ paletaColor: p.id }}
                     soloVistaPrevia
                   >
-                    <span className="flex items-center gap-3 rounded-xl bg-alumno-fondo p-3">
-                      <span className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-alumno-primario bg-alumno-superficie px-2 py-2">
+                    <span className="hidden items-center gap-2 rounded-xl bg-alumno-fondo p-2 sm:flex">
+                      <span className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-alumno-primario bg-alumno-superficie px-2 py-1.5">
                         <span
                           aria-hidden="true"
-                          className="h-5 w-5 shrink-0 rounded-md bg-alumno-lateral"
+                          className="h-4 w-4 shrink-0 rounded bg-alumno-lateral"
                         />
-                        <span className="min-w-0 flex-1 break-words font-bold text-alumno-texto">
+                        <span className="min-w-0 flex-1 truncate text-sm font-bold text-alumno-texto">
                           Agenda
                         </span>
-                        <span className="rounded-md bg-alumno-primario px-2 text-alumno-sobre-primario">
+                        <span className="rounded bg-alumno-primario px-1.5 text-xs text-alumno-sobre-primario">
                           ▶
                         </span>
                       </span>
                     </span>
                   </TemaProvider>
-                  <span className="text-xl font-bold text-alumno-texto">
-                    {p.nombre}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-lg font-bold sm:text-xl">
+                      {p.nombre}
+                    </span>
+                    {elegida && (
+                      <span className="text-sm font-bold sm:text-base">
+                        ✓ Elegido
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`text-sm sm:text-base ${
+                      elegida ? "" : "text-alumno-texto-suave"
+                    }`}
+                  >
+                    {p.detalle}
                   </span>
-                  <span className="text-alumno-texto-suave">{p.detalle}</span>
                 </button>
               );
             })}
-          </div>
-        </details>
+          </section>
+        )}
 
-        <details className={tarjeta}>
-          <summary className={selector}>
-            <span className="flex items-center gap-2"><IconoAccion nombre="texto" /> Tamaño de letra</span>
-            <span className="text-sm font-normal text-alumno-texto-suave">
-              {nombreLetra}
-            </span>
-            <span aria-hidden="true" className="group-open:rotate-180">
-              ⌄
-            </span>
-          </summary>
-          <div className="grid gap-3 p-3 sm:grid-cols-3">
+        {pestanaActiva === "letra" && tema.permiteCambiarColores && (
+          <section
+            aria-labelledby="tab-letra"
+            className="grid h-full min-h-0 grid-cols-1 grid-rows-3 gap-2 sm:grid-cols-3 sm:grid-rows-1 sm:gap-3"
+            id="panel-letra"
+            role="tabpanel"
+          >
             {LETRAS.map((l) => {
               const elegida = letra === l.id;
               return (
@@ -196,61 +242,80 @@ export default function MisColores() {
                     setLetra(l.id);
                     setEstado("");
                   }}
-                  className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-4 p-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alumno-primario ${
+                  className={`flex h-full min-h-0 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-4 p-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alumno-primario sm:gap-2 sm:p-4 ${
                     elegida
-                      ? "border-alumno-primario bg-alumno-superficie-hecha"
-                      : "border-alumno-borde-campo bg-alumno-superficie hover:bg-alumno-superficie-hecha"
+                      ? "border-alumno-primario bg-alumno-primario text-alumno-sobre-primario"
+                      : "border-alumno-borde-campo bg-alumno-superficie text-alumno-texto hover:bg-alumno-superficie-hecha"
                   }`}
                 >
-                  <span className={`${l.muestra} font-bold text-alumno-texto`}>
-                    Aa
-                  </span>
-                  <span className="break-words text-base font-bold text-alumno-texto">
-                    {l.nombre}
-                  </span>
-                  <span className="text-alumno-texto-suave">
+                  <span className={`${l.muestra} font-bold`}>Aa</span>
+                  <span className="text-lg font-bold">{l.nombre}</span>
+                  <span
+                    className={`text-sm sm:text-base ${
+                      elegida ? "" : "text-alumno-texto-suave"
+                    }`}
+                  >
                     {l.porcentaje}
                   </span>
+                  {elegida && (
+                    <span className="text-sm font-bold">✓ Seleccionado</span>
+                  )}
                 </button>
               );
             })}
-          </div>
-        </details>
+          </section>
+        )}
 
-        </>}
-        <section className={`${tarjeta} p-4`}>
-          <label className="flex min-h-12 cursor-pointer flex-wrap items-center gap-3 font-bold text-alumno-texto">
-            <IconoAccion nombre="reloj" />
-            Mostrar cuenta atrás
-            <input type="checkbox" className="ms-auto size-6 accent-alumno-primario"
-              checked={tema.mostrarCuentaAtras} disabled={relojPendiente}
-              onChange={(event) => void cambiarReloj(event.target.checked)} />
-          </label>
-          <p role="status" className="text-sm text-alumno-texto-suave">{mensajeReloj}</p>
-        </section>
+        {pestanaActiva === "reloj" && (
+          <section
+            aria-labelledby={tema.permiteCambiarColores ? "tab-reloj" : undefined}
+            className="flex h-full min-h-0 flex-col items-center justify-center"
+            id="panel-reloj"
+            role={tema.permiteCambiarColores ? "tabpanel" : undefined}
+          >
+            <div className="w-full max-w-xl rounded-2xl border-2 border-alumno-borde-campo bg-alumno-superficie p-5">
+              <label className="flex min-h-14 cursor-pointer flex-wrap items-center gap-3 text-lg font-bold text-alumno-texto sm:text-xl">
+                <IconoAccion nombre="reloj" />
+                Mostrar cuenta atrás
+                <input
+                  type="checkbox"
+                  className="ms-auto size-7 accent-alumno-primario"
+                  checked={tema.mostrarCuentaAtras}
+                  disabled={relojPendiente}
+                  onChange={(event) => void cambiarReloj(event.target.checked)}
+                />
+              </label>
+              <p role="status" className="mt-2 min-h-6 text-sm text-alumno-texto-suave sm:text-base">
+                {mensajeReloj}
+              </p>
+            </div>
+          </section>
+        )}
       </div>
 
-      {tema.permiteCambiarColores && <div className="flex flex-wrap items-center justify-end gap-3">
-        <p role="status" aria-live="polite" className="text-lg font-bold">
-          {estado === "guardado" && (
-            <span className="text-alumno-primario">✓ Guardado</span>
-          )}
-          {estado === "error" && (
-            <span className="text-alumno-texto">
-              No se ha podido guardar. Inténtalo otra vez.
-            </span>
-          )}
-        </p>
-        <button
-          type="button"
-          onClick={guardar}
-          disabled={!hayCambios || estado === "guardando"}
-          className="flex min-h-16 items-center gap-3 rounded-2xl bg-alumno-primario px-4 sm:px-8 text-lg font-bold text-alumno-sobre-primario hover:bg-alumno-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <IconoAccion nombre="guardar" />
-          {estado === "guardando" ? "Guardando…" : "Guardar"}
-        </button>
-      </div>}
+      {tema.permiteCambiarColores && (
+        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 pt-1">
+          <p role="status" aria-live="polite" className="text-base font-bold sm:text-lg">
+            {estado === "guardado" && (
+              <span className="text-alumno-primario">✓ Guardado</span>
+            )}
+            {estado === "error" && (
+              <span className="text-alumno-texto">
+                No se ha podido guardar. Inténtalo otra vez.
+              </span>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={guardar}
+            disabled={!hayCambios || estado === "guardando"}
+            className="flex min-h-12 items-center gap-2 rounded-2xl bg-alumno-primario px-6 text-lg font-bold text-alumno-sobre-primario hover:bg-alumno-primario-hover disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-14 sm:px-8 sm:text-xl"
+          >
+            <IconoAccion nombre="guardar" />
+            {estado === "guardando" ? "Guardando…" : "Guardar"}
+          </button>
+        </footer>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import MisColores from "@/components/estudiante/MisColores";
 
 export default function MisColoresPage() {
   return (
-    <main className="h-full min-h-0 overflow-y-auto bg-alumno-fondo px-3 py-4 sm:px-8 sm:py-6">
+    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-3 py-3 sm:px-8 sm:py-5">
       <MisColores />
     </main>
   );

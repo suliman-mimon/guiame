@@ -61,30 +61,30 @@ export default function LoginPage() {
   }
 
   const campo =
-    "h-14 w-full rounded-xl border-2 border-alumno-borde-campo bg-alumno-superficie px-4 text-lg text-alumno-texto outline-none transition placeholder:text-alumno-texto-suave focus:border-alumno-primario focus:ring-4 focus:ring-alumno-primario/20";
+    "h-12 w-full rounded-xl border-2 border-alumno-borde-campo bg-alumno-superficie px-4 text-base text-alumno-texto outline-none transition placeholder:text-alumno-texto-suave focus:border-alumno-primario focus:ring-4 focus:ring-alumno-primario/20 sm:h-14 sm:text-lg";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-alumno-fondo px-4 py-8">
-      <div className="w-full max-w-md rounded-3xl bg-alumno-superficie p-8 shadow-xl shadow-alumno-texto/10 sm:p-10">
+    <main className="flex h-dvh items-center justify-center overflow-hidden bg-alumno-fondo px-4 py-3 sm:py-6">
+      <div className="w-full max-w-md rounded-3xl bg-alumno-superficie p-5 shadow-xl shadow-alumno-texto/10 sm:p-8">
         <header className="flex flex-col items-center text-center">
           <span
             aria-hidden="true"
-            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-alumno-primario text-alumno-sobre-primario"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-alumno-primario text-alumno-sobre-primario sm:h-16 sm:w-16"
           >
-            <svg className="h-9 w-9" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="h-7 w-7 sm:h-9 sm:w-9" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
               <rect height="17" rx="2" width="18" x="3" y="4" />
               <path d="M3 9h18M8 2v4M16 2v4" />
               <path d="m9 15 2 2 4-4" />
             </svg>
           </span>
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-alumno-texto">GuiaMe</h1>
-          <p className="mt-1 text-lg text-alumno-texto-secundario">Mi agenda del cole</p>
+          <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-alumno-texto sm:mt-4 sm:text-4xl">GuiaMe</h1>
+          <p className="mt-0.5 text-base text-alumno-texto-secundario sm:mt-1 sm:text-lg">Mi agenda del cole</p>
         </header>
 
-        <form className="mt-8 space-y-5" onSubmit={entrar} noValidate>
+        <form className="mt-5 space-y-3.5 sm:mt-7 sm:space-y-5" onSubmit={entrar} noValidate>
           {error && (
             <p
-              className="rounded-xl border-2 border-alerta bg-alerta-suave px-4 py-3 font-semibold text-alerta"
+              className="rounded-xl border-2 border-alerta bg-alerta-suave px-3.5 py-2.5 text-sm font-semibold text-alerta sm:px-4 sm:py-3 sm:text-base"
               role="alert"
             >
               {error}
@@ -92,7 +92,7 @@ export default function LoginPage() {
           )}
 
           <div>
-            <label className="mb-2 flex items-center gap-2 font-bold text-alumno-texto" htmlFor="usuario">
+            <label className="mb-1.5 flex items-center gap-2 font-bold text-alumno-texto sm:mb-2" htmlFor="usuario">
               <IconoPersona />
               Usuario
             </label>
@@ -113,7 +113,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="mb-2 flex items-center gap-2 font-bold text-alumno-texto" htmlFor="contrasena">
+            <label className="mb-1.5 flex items-center gap-2 font-bold text-alumno-texto sm:mb-2" htmlFor="contrasena">
               <IconoCandado />
               Contraseña
             </label>
@@ -142,7 +142,7 @@ export default function LoginPage() {
           </div>
 
           <button
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-alumno-primario text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/30 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-alumno-primario text-base font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/30 disabled:cursor-not-allowed disabled:opacity-60 sm:h-14 sm:text-lg"
             disabled={entrando || !usuario.trim() || !contrasena}
             type="submit"
           >
@@ -151,7 +151,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-8 text-center text-alumno-texto-secundario">
+        <p className="mt-4 text-center text-sm text-alumno-texto-secundario sm:mt-6 sm:text-base">
           ¿No puedes entrar? Pide ayuda a tu tutor o tutora.
         </p>
       </div>
