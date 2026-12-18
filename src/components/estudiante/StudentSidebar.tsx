@@ -87,13 +87,13 @@ export default function StudentSidebar() {
   config === undefined ? false : (config?.permiteDecirComoSeSiente ?? true);
 
   return (
-    <aside className="flex h-full min-h-0 w-[84px] shrink-0 flex-col overflow-y-auto bg-alumno-lateral px-1.5 py-3 sm:w-[198px] sm:px-3 sm:py-5">
+    <aside className="flex h-full min-h-0 w-[84px] shrink-0 flex-col overflow-hidden bg-alumno-lateral px-1.5 py-2.5 sm:w-[198px] sm:px-3 sm:py-4">
       <Link
         aria-label="GuiaMe, ir a Hoy"
-        className="mb-7 flex min-h-12 items-center justify-center gap-3 px-2"
+        className="mb-3 flex min-h-11 shrink-0 items-center justify-center gap-2.5 px-2 sm:mb-5"
         href="/hoy"
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-alumno-primario text-alumno-sobre-primario">
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-alumno-primario text-alumno-sobre-primario sm:h-11 sm:w-11">
           <Icon name="calendarCheck" />
         </span>
         <span className="hidden text-2xl font-bold tracking-tight text-alumno-primario sm:block">
@@ -101,8 +101,8 @@ export default function StudentSidebar() {
         </span>
       </Link>
 
-      <nav aria-label="Navegación del estudiante">
-        <ul className="flex flex-col gap-2">
+      <nav aria-label="Navegación del estudiante" className="min-h-0 flex-1">
+        <ul className="flex h-full flex-col gap-1.5 sm:gap-2">
           {navigation.map((item) => {
             if (item.href === "/hoy/semana" && !permiteVerSemana) return null;
             if (item.href === "/hoy/animo" && !permiteDecirComoSeSiente) return null;
@@ -113,18 +113,18 @@ export default function StudentSidebar() {
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
-              <li key={item.href}>
+              <li key={item.href} className="min-h-0 flex-1 max-h-20 sm:max-h-24">
                 <Link
                   aria-label={item.label}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border-l-4 px-0.5 py-2 text-center text-xs sm:min-h-[92px] sm:gap-2 sm:px-2 sm:py-3 sm:text-base font-bold leading-tight transition-colors ${
+                  className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl border-l-4 px-0.5 py-1.5 text-center text-xs font-bold leading-tight transition-colors sm:gap-1 sm:px-2 sm:py-2 sm:text-sm ${
                     active
                       ? "border-alumno-acento bg-alumno-primario text-alumno-sobre-primario"
                       : "border-transparent text-alumno-texto-secundario hover:bg-alumno-superficie-hecha"
                   }`}
                   href={item.href}
                 >
-                  <span className="[&>svg]:h-8 [&>svg]:w-8">
+                  <span className="[&>svg]:h-6 [&>svg]:w-6 sm:[&>svg]:h-7 sm:[&>svg]:w-7">
                     <Icon name={item.icon} />
                   </span>
                   <span className="hidden sm:inline">{item.label}</span>
@@ -138,12 +138,12 @@ export default function StudentSidebar() {
         </ul>
       </nav>
 
-      <div className="mt-auto flex flex-col gap-3">
-        <p className="hidden px-2 text-center text-sm leading-snug text-alumno-texto-secundario sm:block">
+      <div className="mt-2 flex shrink-0 flex-col gap-2">
+        <p className="hidden px-2 text-center text-xs leading-snug text-alumno-texto-secundario lg:block">
           CEE Fundación Purísima Concepción
         </p>
         <button
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-alumno-borde-campo px-2 text-base font-bold text-alumno-texto-secundario transition-colors hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-alumno-borde-campo px-2 text-sm font-bold text-alumno-texto-secundario transition-colors hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:text-base"
           onClick={cerrarSesion}
           type="button"
         >

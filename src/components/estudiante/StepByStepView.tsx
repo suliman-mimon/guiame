@@ -53,12 +53,12 @@ function Pictogram({
   pictogram: ActivityStep["pictogram"];
 }) {
   return (
-    <figure className="flex h-full min-h-56 w-full max-w-[360px] flex-col items-center justify-center gap-3">
-      <div className="flex min-h-56 w-full items-center justify-center rounded-[28px] bg-alumno-lateral p-5">
+    <figure className="flex max-h-full min-h-0 w-full max-w-[340px] flex-col items-center justify-center gap-1.5">
+      <div className="flex min-h-0 w-full items-center justify-center rounded-[24px] bg-alumno-lateral p-3 sm:p-4">
           {pictogram ? (
             <Image
               alt={pictogram.alt}
-              className="h-auto max-h-[280px] w-full max-w-[280px] object-contain"
+              className="max-h-[32dvh] w-auto max-w-[260px] object-contain"
               height={500}
               loading="eager"
               src={pictogram.url}
@@ -66,7 +66,7 @@ function Pictogram({
               width={500}
             />
           ) : (
-            <p className="text-center text-lg font-semibold text-alumno-texto-suave">
+            <p className="py-6 text-center text-base font-semibold text-alumno-texto-suave sm:text-lg">
               No se pudo cargar el pictograma de este paso.
             </p>
           )}
@@ -92,7 +92,7 @@ function VideoPlaceholder({ src }: { src: string | null }) {
     return (
       <video
         aria-label="Vídeo con la instrucción del paso"
-        className="aspect-video w-full max-w-[520px] rounded-2xl bg-black"
+        className="aspect-video max-h-[34dvh] w-auto max-w-full rounded-2xl bg-black"
         controls
         src={src}
       >
@@ -102,16 +102,16 @@ function VideoPlaceholder({ src }: { src: string | null }) {
   }
 
   return (
-    <div className="flex aspect-video w-full max-w-[520px] flex-col items-center justify-center rounded-2xl bg-alumno-primario-hover px-6 text-center text-alumno-sobre-primario">
+    <div className="flex aspect-video max-h-[34dvh] w-full max-w-[460px] flex-col items-center justify-center rounded-2xl bg-alumno-primario-hover px-5 py-3 text-center text-alumno-sobre-primario">
       <Image
         alt="Pictograma de vídeo"
-        className="mb-4 h-16 w-16 rounded-full bg-alumno-superficie object-contain p-2"
+        className="mb-2 h-12 w-12 rounded-full bg-alumno-superficie object-contain p-2 sm:h-14 sm:w-14"
         height={64}
         src="https://api.arasaac.org/v1/pictograms/38207?download=false"
         width={64}
       />
-      <p className="text-lg font-bold">Vídeo no disponible</p>
-      <p className="mt-2 text-sm text-alumno-sobre-primario/75">
+      <p className="text-base font-bold sm:text-lg">Vídeo no disponible</p>
+      <p className="mt-1 text-xs text-alumno-sobre-primario/75 sm:text-sm">
         Aún no se ha añadido un vídeo para este paso.
       </p>
     </div>
@@ -333,7 +333,7 @@ export default function StepByStepView({
 
   if (isLoading) {
     return (
-      <p className="flex h-dvh items-center justify-center text-xl text-alumno-texto-suave" role="status">
+      <p className="flex h-full items-center justify-center text-xl text-alumno-texto-suave" role="status">
         Cargando el paso…
       </p>
     );
@@ -341,7 +341,7 @@ export default function StepByStepView({
 
   if (!isAuthenticated) {
     return (
-      <p className="flex h-dvh items-center justify-center text-xl text-alumno-texto-suave" role="alert">
+      <p className="flex h-full items-center justify-center text-xl text-alumno-texto-suave" role="alert">
         Inicia sesión con una cuenta de estudiante para ver este paso.
       </p>
     );
@@ -355,7 +355,7 @@ export default function StepByStepView({
           ? "Esta actividad todavía no tiene pasos disponibles."
           : "Este paso no existe o no está disponible.";
     return (
-      <div className="flex h-dvh flex-col items-center justify-center gap-5 bg-alumno-fondo px-6 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-5 bg-alumno-fondo px-6 text-center">
         <p className="text-xl font-semibold text-alumno-texto" role="alert">
           {unavailableMessage}
         </p>
@@ -422,9 +422,9 @@ export default function StepByStepView({
 
         <section
           aria-label={`Paso ${stepNumber}: ${step.title}`}
-          className="mx-auto grid min-h-0 w-full max-w-3xl flex-1 content-center gap-3 overflow-y-auto py-4 text-center"
+          className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-center gap-2 overflow-hidden py-2 text-center sm:gap-3"
         >
-          {activeFormat !== "literal" && <div className="flex items-center justify-center">
+          {activeFormat !== "literal" && <div className="flex min-h-0 w-full items-center justify-center">
             {activeFormat === "pictograma" && (
               <Pictogram pictogram={step.pictogram} />
             )}
@@ -437,9 +437,9 @@ export default function StepByStepView({
             )}
           </div>}
 
-          <div className="flex flex-col items-center">
+          <div className="flex shrink-0 flex-col items-center">
             <h2
-              className={`mt-4 text-3xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-4xl lg:text-[42px] ${
+              className={`line-clamp-3 text-2xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-3xl lg:text-4xl ${
                 mostrarTexto ||
                 activeFormat === "literal" ||
                 (activeFormat === "pictograma" && !step.pictogram)
@@ -450,22 +450,18 @@ export default function StepByStepView({
               {step.title}
             </h2>
             {activeFormat === "literal" && step.description && (
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-alumno-texto-suave sm:text-xl">
+              <p className="mt-2 line-clamp-4 max-w-xl text-base leading-relaxed text-alumno-texto-suave sm:text-lg">
                 {step.description}
               </p>
             )}
           </div>
         </section>
 
-        <footer className="flex shrink-0 flex-col gap-3 border-t border-alumno-borde pt-3 lg:flex-row lg:items-end lg:justify-between">
+        <footer className="flex shrink-0 flex-col gap-2 border-t border-alumno-borde pt-2 sm:gap-3 sm:pt-3 lg:flex-row lg:items-center lg:justify-between">
           {availableFormats.length > 1 ? (
-          <details>
-            <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold text-alumno-texto">
-              <IconoAccion nombre="imagen" /> Cambiar formato
-            </summary>
             <div
               aria-label="Formato de la tarea"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+              className="flex flex-wrap gap-1.5 sm:gap-2"
               role="group"
             >
               {availableFormats.map((item) => {
@@ -473,7 +469,7 @@ export default function StepByStepView({
                 return (
                   <button
                     aria-pressed={isSelected}
-                    className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 px-3 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-4 sm:text-base ${
+                    className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 text-xs font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-12 sm:px-3.5 sm:text-sm ${
                       isSelected
                         ? "border-alumno-acento bg-alumno-acento text-alumno-sobre-acento"
                         : "border-alumno-primario bg-alumno-superficie text-alumno-primario hover:bg-alumno-superficie-hecha"
@@ -482,13 +478,13 @@ export default function StepByStepView({
                     onClick={() => setFormat(item.id)}
                     type="button"
                   >
-                    <IconoAccion nombre={item.icono} /><span>{item.label}</span>
+                    <IconoAccion nombre={item.icono} />
+                    <span>{item.label}</span>
                     {isSelected && <span aria-hidden="true">✓</span>}
                   </button>
                 );
               })}
             </div>
-          </details>
           ) : (
             <div />
           )}
