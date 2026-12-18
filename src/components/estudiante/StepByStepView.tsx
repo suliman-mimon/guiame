@@ -241,7 +241,23 @@ export default function StepByStepView({
   );
   const pictogramas = usePictogramas([selectedStep?.imagenId, detail?.imagenId]);
   const finishMutation = useMutation(api.realizaciones.terminar);
-  const { mostrarCuentaAtras } = useTema();
+  const {
+    mostrarCuentaAtras,
+    mostrarPictograma,
+    mostrarTexto,
+    mostrarVideo,
+    mostrarAudio,
+  } = useTema();
+  const availableFormats = useMemo(
+    () =>
+      FORMATS.filter((item) => {
+        if (item.id === "pictograma") return mostrarPictograma;
+        if (item.id === "video") return mostrarVideo;
+        if (item.id === "audio") return mostrarAudio;
+        return mostrarTexto;
+      }),
+    [mostrarPictograma, mostrarVideo, mostrarAudio, mostrarTexto],
+  );
   const [format, setFormat] = useState<Format>("pictograma");
   const [isSaving, setIsSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -278,8 +294,16 @@ export default function StepByStepView({
     (isAuthenticated && mediaFileId !== undefined && mediaUrl === undefined);
 
   useEffect(() => {
-    if (step) setFormat(step.initialFormat);
-  }, [stepNumber, step?.initialFormat]);
+    if (!step) return;
+    const preferred = availableFormats.some((item) => item.id === step.initialFormat)
+      ? step.initialFormat
+      : (availableFormats[0]?.id ?? "literal");
+    setFormat(preferred);
+  }, [stepNumber, step?.initialFormat, availableFormats]);
+
+  const activeFormat: Format = availableFormats.some((item) => item.id === format)
+    ? format
+    : (availableFormats[0]?.id ?? "literal");
 
   async function finishActivity() {
     if (stepNumber !== totalSteps) {
@@ -400,12 +424,12 @@ export default function StepByStepView({
           aria-label={`Paso ${stepNumber}: ${step.title}`}
           className="mx-auto grid min-h-0 w-full max-w-3xl flex-1 content-center gap-3 overflow-y-auto py-4 text-center"
         >
-          {format !== "literal" && <div className="flex items-center justify-center">
-            {format === "pictograma" && (
+          {activeFormat !== "literal" && <div className="flex items-center justify-center">
+            {activeFormat === "pictograma" && (
               <Pictogram pictogram={step.pictogram} />
             )}
-            {format === "video" && <VideoPlaceholder src={step.videoUrl} />}
-            {format === "audio" && (
+            {activeFormat === "video" && <VideoPlaceholder src={step.videoUrl} />}
+            {activeFormat === "audio" && (
               <AudioPlayer
                 src={step.audioUrl}
                 text={`${step.title}. ${step.description}`}
@@ -414,10 +438,18 @@ export default function StepByStepView({
           </div>}
 
           <div className="flex flex-col items-center">
-            <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-4xl lg:text-[42px]">
+            <h2
+              className={`mt-4 text-3xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-4xl lg:text-[42px] ${
+                mostrarTexto ||
+                activeFormat === "literal" ||
+                (activeFormat === "pictograma" && !step.pictogram)
+                  ? ""
+                  : "sr-only"
+              }`}
+            >
               {step.title}
             </h2>
-            {format === "literal" && step.description && (
+            {activeFormat === "literal" && step.description && (
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-alumno-texto-suave sm:text-xl">
                 {step.description}
               </p>
@@ -426,6 +458,7 @@ export default function StepByStepView({
         </section>
 
         <footer className="flex shrink-0 flex-col gap-3 border-t border-alumno-borde pt-3 lg:flex-row lg:items-end lg:justify-between">
+          {availableFormats.length > 1 ? (
           <details>
             <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold text-alumno-texto">
               <IconoAccion nombre="imagen" /> Cambiar formato
@@ -435,8 +468,8 @@ export default function StepByStepView({
               className="grid grid-cols-2 gap-2 sm:grid-cols-4"
               role="group"
             >
-              {FORMATS.map((item) => {
-                const isSelected = format === item.id;
+              {availableFormats.map((item) => {
+                const isSelected = activeFormat === item.id;
                 return (
                   <button
                     aria-pressed={isSelected}
@@ -456,6 +489,9 @@ export default function StepByStepView({
               })}
             </div>
           </details>
+          ) : (
+            <div />
+          )}
 
           <div className="flex shrink-0 flex-wrap justify-end gap-2 sm:gap-3">
             {stepNumber > 1 && (
