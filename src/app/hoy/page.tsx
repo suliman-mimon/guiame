@@ -40,10 +40,10 @@ export default async function HoyPage({ searchParams }: HoyPageProps) {
   }
 
   return (
-    <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-3 py-4 sm:px-8 sm:py-6">
-      <header className="mb-5 flex shrink-0 items-center justify-between gap-6">
+    <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-3 py-3 sm:px-8 sm:py-5">
+      <header className="mb-2 flex shrink-0 items-center justify-between gap-4 sm:mb-4">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-alumno-texto">
+          <h1 className="text-3xl font-bold tracking-tight text-alumno-texto sm:text-4xl">
             Hoy
           </h1>
         </div>

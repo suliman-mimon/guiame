@@ -12,8 +12,6 @@ import NuevaTarea from "@/components/estudiante/NuevaTarea";
 import { usePictogramas } from "@/components/estudiante/pictogramas";
 import { useTema } from "@/components/TemaProvider";
 
-type Period = "morning" | "afternoon";
-
 type Activity = {
   id: Id<"realizaciones">;
   startTime: string;
@@ -23,6 +21,8 @@ type Activity = {
   status: "pending" | "in_progress" | "completed";
   imagenId: Id<"imagenes">;
 };
+
+type Period = "morning" | "afternoon";
 
 type Celebration = {
   completionText: string;
@@ -140,7 +140,6 @@ export default function AgendaHoy({
   );
   const [mostrarNuevaTarea, setMostrarNuevaTarea] = useState(false);
   const startMutation = useMutation(api.realizaciones.empezar);
-  // Por la tarde se abre directamente la tarde.
   const [period, setPeriod] = useState<Period>(() =>
     formatTime(Date.now()) >= "14:00" ? "afternoon" : "morning",
   );
@@ -172,18 +171,26 @@ export default function AgendaHoy({
     () => [...activities].sort((a, b) => a.startTime.localeCompare(b.startTime)),
     [activities],
   );
-  const hasActivityInProgress = orderedActivities.some(
-    (activity) => activity.status === "in_progress",
-  );
-  const nextActivityId = hasActivityInProgress
-    ? undefined
-    : orderedActivities.find((activity) => activity.status === "pending")?.id;
   const visibleActivities = orderedActivities.filter((activity) =>
     period === "morning"
       ? activity.startTime < "14:00"
       : activity.startTime >= "14:00",
   );
   const pictogramas = usePictogramas(orderedActivities.map((a) => a.imagenId));
+  const mainActivity =
+    visibleActivities.find((activity) => activity.status === "in_progress") ??
+    visibleActivities.find((activity) => activity.status === "pending");
+  const followingActivity = mainActivity
+    ? visibleActivities
+        .slice(visibleActivities.indexOf(mainActivity) + 1)
+        .find((activity) => activity.status === "pending")
+    : undefined;
+  const mainPictogram = mainActivity
+    ? pictogramas.get(mainActivity.imagenId)
+    : undefined;
+  const followingPictogram = followingActivity
+    ? pictogramas.get(followingActivity.imagenId)
+    : undefined;
 
   useEffect(() => {
     if (
@@ -269,7 +276,7 @@ export default function AgendaHoy({
 
   if (configuracion?.permiteCrearTareas && mostrarNuevaTarea) {
     return (
-      <div className="min-h-0 flex-1 overflow-y-auto p-1">
+      <div className="min-h-0 flex-1 overflow-hidden p-0.5">
         <NuevaTarea
           fechaInicial={fecha}
           onCancelar={() => setMostrarNuevaTarea(false)}
@@ -287,23 +294,23 @@ export default function AgendaHoy({
     <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col">
       {configuracion?.permiteCrearTareas && (
         <button
-          className="boton-alumno mb-2 flex min-h-16 shrink-0 items-center gap-2 self-end rounded-xl bg-alumno-primario px-5 text-xl font-bold text-alumno-sobre-primario"
+          className="boton-alumno mb-2 flex min-h-12 shrink-0 items-center gap-2 self-end rounded-xl border-2 border-alumno-borde-campo bg-alumno-superficie px-4 font-bold text-alumno-texto transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
           onClick={() => setMostrarNuevaTarea(true)}
           type="button"
         >
-          <IconoAccion nombre="crear" /> Nueva tarea
+          <IconoAccion nombre="crear" /> Añadir tarea
         </button>
       )}
       <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
         <button
           aria-label="Ver el día anterior"
-          className="boton-alumno flex h-16 w-16 items-center justify-center rounded-xl border-2 border-alumno-borde bg-alumno-superficie text-alumno-primario transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+          className="boton-alumno flex h-12 w-12 items-center justify-center rounded-xl border-2 border-alumno-borde bg-alumno-superficie text-alumno-primario transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
           onClick={() => setFecha((current) => cambiarDia(current, -1))}
           type="button"
         >
           <svg
             aria-hidden="true"
-            className="h-8 w-8"
+            className="h-6 w-6"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"
@@ -314,18 +321,18 @@ export default function AgendaHoy({
             <path d="m15 18-6-6 6-6" />
           </svg>
         </button>
-        <p aria-live="polite" className="text-center text-xl font-bold text-alumno-texto">
+        <p aria-live="polite" className="text-center text-lg font-bold text-alumno-texto">
           {formatDate(fecha)}
         </p>
         <button
           aria-label="Ver el día siguiente"
-          className="boton-alumno flex h-16 w-16 items-center justify-center rounded-xl border-2 border-alumno-borde bg-alumno-superficie text-alumno-primario transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+          className="boton-alumno flex h-12 w-12 items-center justify-center rounded-xl border-2 border-alumno-borde bg-alumno-superficie text-alumno-primario transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
           onClick={() => setFecha((current) => cambiarDia(current, 1))}
           type="button"
         >
           <svg
             aria-hidden="true"
-            className="h-8 w-8"
+            className="h-6 w-6"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"
@@ -345,125 +352,138 @@ export default function AgendaHoy({
           {actionError}
         </p>
       )}
-      <ul
-        aria-label={
-          period === "morning"
-            ? "Actividades de la mañana"
-            : "Actividades de la tarde"
-        }
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-2"
-      >
-        {visibleActivities.length === 0 && (
-          <li className="rounded-2xl border-2 border-alumno-borde bg-alumno-superficie px-5 py-8 text-center text-lg text-alumno-texto-suave">
-            No tienes actividades asignadas para este periodo.
-          </li>
-        )}
-        {visibleActivities.map((activity) => {
-          const isCurrent = activity.status === "in_progress";
-          const isNext =
-            activity.status === "pending" && activity.id === nextActivityId;
-          const isDone = activity.status === "completed";
-          const pictograma = pictogramas.get(activity.imagenId);
-
-          return (
-            <li
-              className={`grid min-h-[88px] shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border-2 bg-alumno-superficie p-2 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-4 sm:px-5 ${
-                isCurrent
-                  ? "border-alumno-primario"
-                  : isNext
-                    ? "border-alumno-primario/50"
-                    : "border-alumno-borde"
-              }`}
-              key={activity.id}
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden py-1 sm:gap-3">
+        {mainActivity ? (
+          <>
+            <section
+              aria-labelledby="actividad-principal"
+              className="w-full max-w-3xl shrink rounded-3xl border-2 border-alumno-primario bg-alumno-superficie p-3 text-center shadow-sm sm:p-5"
             >
-              {tema.mostrarPictograma && (
-                pictograma ? (
-                  <img
-                    alt=""
-                    className={`col-start-1 row-start-1 size-14 rounded-xl bg-white sm:size-20 object-contain p-1 ${
-                      isDone ? "opacity-60 grayscale" : ""
+              <p className="inline-flex rounded-full bg-alumno-acento px-4 py-0.5 text-sm font-bold text-alumno-sobre-acento sm:py-1 sm:text-base">
+                {mainActivity.status === "in_progress"
+                  ? "Ahora"
+                  : "Tu próxima actividad"}
+              </p>
+              <div className="mt-2 flex flex-col items-center gap-2 sm:mt-3 sm:flex-row sm:justify-center sm:gap-6">
+                {tema.mostrarPictograma && (
+                  mainPictogram ? (
+                    <img
+                      alt=""
+                      className="size-24 max-h-[22dvh] shrink-0 rounded-2xl bg-white object-contain p-1.5 sm:size-36 lg:size-44"
+                      height={176}
+                      src={mainPictogram.url}
+                      width={176}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex size-24 max-h-[22dvh] shrink-0 items-center justify-center rounded-2xl bg-alumno-superficie-hecha sm:size-36 lg:size-44"
+                    >
+                      <IconoAccion nombre="tarea" />
+                    </span>
+                  )
+                )}
+                <div className="min-w-0">
+                  <h2
+                    id="actividad-principal"
+                    className={`line-clamp-2 break-words text-2xl font-bold text-alumno-texto sm:text-3xl lg:text-4xl ${
+                      tema.mostrarTexto || !mainPictogram ? "" : "sr-only"
                     }`}
-                    height={56}
-                    src={pictograma.url}
-                    width={56}
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="col-start-1 row-start-1 flex size-14 items-center justify-center rounded-xl bg-alumno-superficie-hecha sm:size-20"
-                  ><IconoAccion nombre="tarea" /></span>
-                )
-              )}
-              <div className="col-start-2 row-start-1 min-w-0">
-                <p
-                  className={`break-words text-base font-bold sm:text-xl ${
-                    isDone ? "text-alumno-texto-apagado" : "text-alumno-texto"
-                  } ${tema.mostrarTexto || !pictograma ? "" : "sr-only"}`}
-                >
-                  {activity.title}
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  {isCurrent && (
-                    <span className="rounded-full bg-alumno-acento px-3 py-1 text-base font-bold text-alumno-sobre-acento">
-                      En curso
-                    </span>
-                  )}
-                  {isNext && (
-                    <span className="text-base font-bold text-alumno-texto">
-                      Siguiente
-                    </span>
-                  )}
+                  >
+                    {mainActivity.title}
+                  </h2>
+                  <time
+                    className="mt-1 block text-lg font-bold tabular-nums text-alumno-texto-suave sm:mt-2 sm:text-2xl"
+                    dateTime={mainActivity.startTime}
+                  >
+                    <span className="sr-only">Hora prevista: </span>
+                    {mainActivity.startTime}
+                  </time>
+                  {mainActivity.status === "in_progress" &&
+                    tema.mostrarCuentaAtras && (
+                      <div className="mt-2 text-base sm:text-lg">
+                        <CuentaAtras fin={mainActivity.finPrevisto} />
+                      </div>
+                    )}
                 </div>
-                {isCurrent && tema.mostrarCuentaAtras && <CuentaAtras fin={activity.finPrevisto} />}
               </div>
-              <time
-                className="col-start-3 row-start-1 justify-self-end text-lg font-extrabold tabular-nums text-alumno-texto sm:text-2xl"
-                dateTime={activity.startTime}
-              >
-                <span className="sr-only">Hora prevista: </span>{activity.startTime}
-              </time>
-              {isDone && (
-                <span className="flex col-span-3 row-start-2 justify-self-end sm:col-span-1 sm:col-start-4 sm:row-start-1 items-center gap-2 text-base font-bold text-alumno-primario sm:text-xl">
-                  <span aria-hidden="true" className="text-2xl">
-                    ✓
-                  </span>
-                  Hecho
-                </span>
-              )}
-              {isCurrent && (
+              {mainActivity.status === "in_progress" ? (
                 <button
-                  aria-label={`Continuar ${activity.title}, paso 1`}
-                  className="boton-alumno flex col-span-3 row-start-2 justify-self-end sm:col-span-1 sm:col-start-4 sm:row-start-1 min-h-16 items-center gap-2 rounded-xl bg-alumno-primario px-4 text-lg sm:px-6 sm:text-xl font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+                  aria-label={`Continuar ${mainActivity.title}, paso 1`}
+                  className="boton-alumno mx-auto mt-3 flex min-h-12 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-alumno-primario px-5 text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:mt-4 sm:min-h-14 sm:text-xl"
                   onClick={() =>
                     router.push(
-                      `/hoy/actividad/${activity.id}/paso/1`,
+                      `/hoy/actividad/${mainActivity.id}/paso/1`,
                     )
                   }
                   type="button"
                 >
                   <IconoAccion nombre="continuar" /> Continuar
                 </button>
-              )}
-              {isNext && (
+              ) : (
                 <button
-                  aria-label={`Empezar ${activity.title}`}
-                  className="boton-alumno flex col-span-3 row-start-2 justify-self-end sm:col-span-1 sm:col-start-4 sm:row-start-1 min-h-16 items-center gap-2 rounded-xl bg-alumno-primario px-4 text-lg sm:px-6 sm:text-xl font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={pendingId === activity.id}
-                  onClick={() => startActivity(activity.id)}
+                  aria-label={`Empezar ${mainActivity.title}`}
+                  className="boton-alumno mx-auto mt-3 flex min-h-12 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-alumno-primario px-5 text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 disabled:cursor-not-allowed disabled:opacity-50 sm:mt-4 sm:min-h-14 sm:text-xl"
+                  disabled={pendingId === mainActivity.id}
+                  onClick={() => startActivity(mainActivity.id)}
                   type="button"
                 >
-                  {pendingId === activity.id ? "Guardando…" : "Empiezo"}{" "}
+                  {pendingId === mainActivity.id ? "Guardando…" : "Empiezo"}
                   <IconoAccion nombre="video" />
                 </button>
               )}
-            </li>
-          );
-        })}
-      </ul>
-
-      <footer
-        className="flex shrink-0 flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-end"
-      >
+            </section>
+            {followingActivity && (
+              <section
+                aria-label="Siguiente actividad"
+                className="flex w-full max-w-3xl shrink-0 items-center gap-3 rounded-2xl border-2 border-alumno-borde bg-alumno-superficie px-3 py-2 sm:gap-4 sm:px-5 sm:py-3"
+              >
+                {tema.mostrarPictograma && (
+                  followingPictogram ? (
+                    <img
+                      alt=""
+                      className="size-12 shrink-0 rounded-xl bg-white object-contain p-1 sm:size-16"
+                      height={64}
+                      src={followingPictogram.url}
+                      width={64}
+                    />
+                  ) : (
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-alumno-superficie-hecha sm:size-16">
+                      <IconoAccion nombre="tarea" />
+                    </span>
+                  )
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold uppercase tracking-wide text-alumno-texto-suave sm:text-sm">
+                    Lo siguiente
+                  </p>
+                  <p
+                    className={`truncate text-base font-bold text-alumno-texto sm:text-xl ${
+                      tema.mostrarTexto || !followingPictogram ? "" : "sr-only"
+                    }`}
+                  >
+                    {followingActivity.title}
+                  </p>
+                </div>
+                <time
+                  className="shrink-0 text-base font-bold tabular-nums text-alumno-texto sm:text-xl"
+                  dateTime={followingActivity.startTime}
+                >
+                  <span className="sr-only">Hora prevista: </span>
+                  {followingActivity.startTime}
+                </time>
+              </section>
+            )}
+          </>
+        ) : (
+          <p className="w-full rounded-2xl border-2 border-alumno-borde bg-alumno-superficie px-5 py-8 text-center text-lg text-alumno-texto-suave">
+            {activities.length === 0
+              ? "No tienes actividades asignadas para este día."
+              : "¡Has terminado tus actividades por hoy!"}
+          </p>
+        )}
+      </div>
+      <footer className="flex shrink-0 flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-end">
         <div
           aria-label="Cambiar entre mañana y tarde"
           className="flex flex-wrap gap-1 rounded-2xl bg-alumno-lateral p-1.5"
@@ -471,7 +491,7 @@ export default function AgendaHoy({
         >
           <button
             aria-pressed={period === "morning"}
-            className={`boton-alumno flex min-h-16 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-lg sm:min-w-44 sm:px-6 sm:text-xl font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
+            className={`boton-alumno flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:min-w-40 sm:px-5 sm:text-lg ${
               period === "morning"
                 ? "bg-alumno-primario text-alumno-sobre-primario"
                 : "text-alumno-texto-secundario hover:bg-alumno-lateral"
@@ -486,7 +506,7 @@ export default function AgendaHoy({
           </button>
           <button
             aria-pressed={period === "afternoon"}
-            className={`boton-alumno flex min-h-16 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-lg sm:min-w-44 sm:px-6 sm:text-xl font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
+            className={`boton-alumno flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:min-w-40 sm:px-5 sm:text-lg ${
               period === "afternoon"
                 ? "bg-alumno-primario text-alumno-sobre-primario"
                 : "text-alumno-texto-secundario hover:bg-alumno-lateral"
