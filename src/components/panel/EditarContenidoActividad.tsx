@@ -26,8 +26,7 @@ function Pictograma({ titulo, id, elegir }: {
       <button type="button" className={boton} onClick={() => setAbierto(true)}>{titulo}</button>
       <SelectorPictograma abierto={abierto} titulo={titulo} onCerrar={() => setAbierto(false)}
         onElegir={(valor) => {
-          const elegida = catalogo.find((p) => p._id === valor);
-          if (elegida) elegir(elegida._id as Id<"imagenes">);
+          elegir(valor);
           setAbierto(false);
         }} />
     </div>

@@ -2,29 +2,15 @@ import { ConvexError, v } from "convex/values";
 import {
   mutation,
   query,
-  type MutationCtx,
-  type QueryCtx,
 } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { crearActividad } from "./actividades";
-import { cargarConfiguracion } from "./configuracionesVisuales";
-import { requireSelfEstudiante } from "./lib/auth";
+import { estudianteConPermisoCrearTareas } from "./lib/auth";
 import { cargarHorarioActivoDelEstudiante, seSolapan } from "./realizaciones";
 import {
   DURACION_TAREA_PROPIA,
   MAX_TITULO_TAREA,
 } from "../src/lib/tareaPropia";
-
-async function estudianteConPermiso(ctx: QueryCtx | MutationCtx) {
-  const estudiante = await requireSelfEstudiante(ctx);
-  const cuenta = await ctx.db.get("users", estudiante.userId);
-  const configuracion = await cargarConfiguracion(ctx, estudiante._id);
-  return cuenta &&
-    cuenta.estadoCuenta !== "inactivo" &&
-    configuracion?.permiteCrearTareas
-    ? estudiante
-    : null;
-}
 
 export const catalogo = query({
   args: {},
@@ -36,7 +22,7 @@ export const catalogo = query({
     }),
   ),
   handler: async (ctx) => {
-    if (!(await estudianteConPermiso(ctx))) return [];
+    if (!(await estudianteConPermisoCrearTareas(ctx))) return [];
     const imagenes = await ctx.db.query("imagenes").take(500);
     const catalogo = new Map<
       string,
@@ -65,7 +51,7 @@ export const crear = mutation({
   },
   returns: v.id("realizaciones"),
   handler: async (ctx, { titulo: entrada, imagenId, fInicioProgramada }) => {
-    const estudiante = await estudianteConPermiso(ctx);
+    const estudiante = await estudianteConPermisoCrearTareas(ctx);
     if (!estudiante)
       throw new ConvexError("Tu cuenta no tiene permiso para crear tareas.");
     const titulo = entrada.trim();

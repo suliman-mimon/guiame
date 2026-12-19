@@ -1,3 +1,9 @@
+import {
+  buscarEnArasaac,
+  consultarPictogramaGuardado,
+  importarPictograma,
+  registrarPictogramaArasaac,
+} from "../convex/imagenes.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { registrar, miEstado } from "../convex/estadosEmocionales.ts";
@@ -71,6 +77,10 @@ function preparar(t) {
     },
     query: (tabla) => ({
       take: async (n) => datos[tabla].slice(0, n),
+      filter: (predicado) => ({
+        first: async () => datos[tabla].find((doc) =>
+          predicado({ field: (campo) => doc[campo], eq: (a, b) => a === b })) ?? null,
+      }),
       withIndex: (_indice, seleccionar) => {
         let filas = datos[tabla];
         const condiciones = {
@@ -331,4 +341,53 @@ test("el aspecto de los botones es individual y conserva los permisos existentes
   assert.equal(datos.configuracionesVisuales[0].permiteCrearTareas, true);
   assert.equal(datos.configuracionesVisuales[1].aspectoBotones, undefined);
   await assert.rejects(actualizarMisBotones._handler(contexto("tutor"), { aspectoBotones }));
+});
+
+test("busca gym en ARASAAC en español y elimina resultados duplicados", async (t) => {
+  const { contexto } = preparar(t);
+  const ctx = contexto("alumna");
+  const fetch = t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url, "https://api.arasaac.org/v1/pictograms/es/search/gimnasio");
+    const pictograma = { _id: 42, keywords: [{ keyword: "gimnasio" }] };
+    return Response.json([pictograma, pictograma, { _id: "inválido" }]);
+  });
+  const actionCtx = {
+    runQuery: (_ref, args) => consultarPictogramaGuardado._handler(ctx, args),
+  };
+  assert.deepEqual(await buscarEnArasaac._handler(actionCtx, { texto: " GYM " }), [
+    { arasaacId: "42", nombre: "gimnasio" },
+  ]);
+  await assert.rejects(buscarEnArasaac._handler({
+    runQuery: (_ref, args) => consultarPictogramaGuardado._handler(contexto("otro"), args),
+  }, { texto: "animales" }), /permiso/);
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("importa y reutiliza un pictograma nuevo y permite asociarlo a la tarea", async (t) => {
+  const { contexto, datos } = preparar(t);
+  const ctx = contexto("alumna");
+  const fetch = t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url, "https://api.arasaac.org/v1/pictograms/es/42");
+    return Response.json({ _id: 42, keywords: [{ keyword: "animales" }] });
+  });
+  const actionCtx = {
+    runQuery: (_ref, args) => consultarPictogramaGuardado._handler(ctx, args),
+    runMutation: (_ref, args) => registrarPictogramaArasaac._handler(ctx, args),
+  };
+  const pictograma = await importarPictograma._handler(actionCtx, { arasaacId: "42" });
+  assert.equal((await importarPictograma._handler(actionCtx, { arasaacId: "42" }))._id, pictograma._id);
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(datos.imagenes.filter((x) => x.arasaacId === "42").length, 1);
+  await crear._handler(ctx, { ...args, imagenId: pictograma._id });
+  assert.equal((await miAgenda._handler(ctx, agendaDia)).at(-1).imagenId, pictograma._id);
+});
+
+test("si ARASAAC falla se conserva el catálogo local", async (t) => {
+  const { contexto } = preparar(t);
+  const ctx = contexto("alumna");
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 504 }));
+  await assert.rejects(buscarEnArasaac._handler({
+    runQuery: (_ref, args) => consultarPictogramaGuardado._handler(ctx, args),
+  }, { texto: "animales" }), /pictogramas guardados/);
+  assert.equal((await catalogo._handler(ctx, {}))[0].arasaacId, "7141");
 });

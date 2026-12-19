@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { ConvexError } from "convex/values";
-import { useMutation, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
+import ResultadosArasaac, { type PictogramaArasaac } from "@/components/ResultadosArasaac";
 import IconoAccion from "@/components/IconoAccion";
 import { sugerirPictogramas } from "./sugerirPictogramas";
 import Image from "next/image";
@@ -22,12 +23,15 @@ export default function NuevaTarea({
   onCancelar: () => void;
 }) {
   const pictogramas = useQuery(api.tareasAlumno.catalogo, {});
+  const importar = useAction(api.imagenes.importarPictograma);
   const crear = useMutation(api.tareasAlumno.crear);
   const hoy = hoyEnMadrid();
   const [titulo, setTitulo] = useState("");
   const [fecha, setFecha] = useState(fechaInicial < hoy ? hoy : fechaInicial);
   const [hora, setHora] = useState("");
   const [imagenId, setImagenId] = useState<Id<"imagenes">>();
+  const [externo, setExterno] = useState<PictogramaArasaac>();
+  const [busqueda, setBusqueda] = useState<string>();
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [verCatalogo, setVerCatalogo] = useState(false);
@@ -47,14 +51,15 @@ export default function NuevaTarea({
       );
       return;
     }
-    if (!imagenId || !titulo.trim()) {
+    if ((!imagenId && !externo) || !titulo.trim()) {
       setError("Escribe el título y elige un pictograma.");
       return;
     }
 
     setGuardando(true);
     try {
-      await crear({ titulo, imagenId, fInicioProgramada });
+      const imagenElegida = externo ? (await importar({ arasaacId: externo.arasaacId }))._id : imagenId!;
+      await crear({ titulo, imagenId: imagenElegida, fInicioProgramada });
       onCreada(fecha, hora);
     } catch (fallo) {
       setError(
@@ -116,7 +121,16 @@ export default function NuevaTarea({
           {pictogramas === undefined && (
             <p role="status">Cargando pictogramas…</p>
           )}
-          {pictogramas?.length === 0 && <p>No hay pictogramas disponibles.</p>}
+          <label className="grid gap-1 font-bold">
+            Palabra para buscar
+            <input type="search" maxLength={100} value={busqueda ?? titulo}
+              onChange={(event) => setBusqueda(event.target.value)}
+              className="min-h-16 rounded-lg border-2 border-alumno-borde-campo bg-alumno-fondo px-4" />
+          </label>
+          <ResultadosArasaac texto={busqueda ?? titulo} alumno seleccionado={externo?.arasaacId}
+            onElegir={(pictograma) => { setExterno(pictograma); setImagenId(undefined); }} />
+          {externo && <p role="status">Pictograma elegido: {externo.nombre}</p>}
+          {pictogramas?.length === 0 && <p>No hay pictogramas guardados.</p>}
           {!!pictogramas?.length && (
             <button type="button" aria-expanded={verCatalogo}
               className="boton-alumno flex min-h-16 w-fit items-center gap-2 rounded-xl border-2 border-alumno-primario px-4 text-xl font-bold text-alumno-primario"
@@ -138,9 +152,8 @@ export default function NuevaTarea({
                   type="radio"
                   className="size-6 shrink-0 accent-alumno-primario"
                   name="pictograma"
-                  required
                   checked={imagenId === pictograma.id}
-                  onChange={() => setImagenId(pictograma.id)}
+                  onChange={() => { setImagenId(pictograma.id); setExterno(undefined); }}
                 />
                 <Image
                   src={urlPictograma(pictograma.arasaacId)}
@@ -164,7 +177,7 @@ export default function NuevaTarea({
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
-          disabled={guardando || !pictogramas?.length}
+          disabled={guardando}
           className="boton-alumno flex min-h-16 items-center gap-2 rounded-xl bg-alumno-primario px-6 text-xl font-bold text-alumno-sobre-primario disabled:opacity-50"
         >
           <IconoAccion nombre="guardar" />

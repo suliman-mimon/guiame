@@ -1,8 +1,10 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { internalMutation, query } from "./_generated/server";
-import type { MutationCtx } from "./_generated/server";
-import { requireTutorOrAdmin } from "./lib/auth";
+import { action, internalMutation, internalQuery, query } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { Doc } from "./_generated/dataModel";
+import { estudianteConPermisoCrearTareas, getCurrentUser, requireTutorOrAdmin } from "./lib/auth";
 import { ARASAAC_DE_PLACEHOLDER, CATALOGO_ARASAAC, urlArasaac } from "./lib/arasaac";
 
 // Catálogo de pictogramas del sistema (RF2.4, RI2.4) para el asistente
@@ -107,5 +109,125 @@ export const sembrarCatalogo = internalMutation({
   handler: async (ctx) => {
     await asegurarCatalogo(ctx);
     return null;
+  },
+});
+
+const resultadoArasaac = v.object({ arasaacId: v.string(), nombre: v.string() });
+type ResultadoArasaac = { arasaacId: string; nombre: string };
+type ImagenArasaac = Pick<Doc<"imagenes">, "_id" | "arasaacId" | "textoAlternativo" | "ubicacionArchivo">;
+
+async function comprobarPermisoPictogramas(ctx: QueryCtx | MutationCtx) {
+  const usuario = await getCurrentUser(ctx);
+  if (
+    !usuario ||
+    (usuario.kind === "estudiante" && !(await estudianteConPermisoCrearTareas(ctx))) ||
+    (usuario.kind === "tutor" && (await ctx.db.get("users", usuario.userId))?.estadoCuenta === "inactivo")
+  ) {
+    throw new ConvexError("Tu cuenta no tiene permiso para buscar pictogramas.");
+  }
+}
+
+function porArasaacId(ctx: QueryCtx | MutationCtx, arasaacId: string) {
+  // El esquema actual no tiene índice por arasaacId. Buscar antes de insertar evita duplicados.
+  return ctx.db.query("imagenes")
+    // eslint-disable-next-line @convex-dev/no-filter-in-query
+    .filter((q) => q.eq(q.field("arasaacId"), arasaacId))
+    .first();
+}
+
+function datosImagen({ _id, arasaacId, textoAlternativo, ubicacionArchivo }: Doc<"imagenes">): ImagenArasaac {
+  return { _id, arasaacId, textoAlternativo, ubicacionArchivo };
+}
+
+export const consultarPictogramaGuardado = internalQuery({
+  args: { arasaacId: v.optional(v.string()) },
+  returns: v.union(v.null(), imagenValidator),
+  handler: async (ctx, { arasaacId }) => {
+    await comprobarPermisoPictogramas(ctx);
+    const imagen = arasaacId ? await porArasaacId(ctx, arasaacId) : null;
+    return imagen ? datosImagen(imagen) : null;
+  },
+});
+
+export const registrarPictogramaArasaac = internalMutation({
+  args: { pictograma: resultadoArasaac },
+  returns: imagenValidator,
+  handler: async (ctx, { pictograma }) => {
+    await comprobarPermisoPictogramas(ctx);
+    const { arasaacId, nombre } = pictograma;
+    const existente = await porArasaacId(ctx, arasaacId);
+    if (existente) return datosImagen(existente);
+
+    const imagen = { arasaacId, textoAlternativo: nombre, ubicacionArchivo: urlArasaac(arasaacId) };
+    const _id = await ctx.db.insert("imagenes", imagen);
+    return { _id, ...imagen };
+  },
+});
+
+function leerPictograma(valor: unknown): ResultadoArasaac | null {
+  if (!valor || typeof valor !== "object" || !("_id" in valor) ||
+      typeof valor._id !== "number" || !Number.isSafeInteger(valor._id) || valor._id < 1 ||
+      !("keywords" in valor) || !Array.isArray(valor.keywords)) return null;
+
+  for (const keyword of valor.keywords as unknown[]) {
+    if (!keyword || typeof keyword !== "object" || !("keyword" in keyword) ||
+        typeof keyword.keyword !== "string") continue;
+    const nombre = keyword.keyword.trim().slice(0, 100);
+    if (nombre) return { arasaacId: String(valor._id), nombre };
+  }
+  return null;
+}
+
+async function consultarArasaac(ruta: string): Promise<unknown> {
+  try {
+    const respuesta = await fetch(`https://api.arasaac.org/v1/pictograms/es/${ruta}`, {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (respuesta.status === 404) return null;
+    if (respuesta.ok) return await respuesta.json();
+  } catch {
+    // Conservamos el catálogo local si falla la API externa.
+  }
+  throw new ConvexError("ARASAAC no está disponible. Puedes usar los pictogramas guardados.");
+}
+
+export const buscarEnArasaac = action({
+  args: { texto: v.string() },
+  returns: v.array(resultadoArasaac),
+  handler: async (ctx, { texto }): Promise<ResultadoArasaac[]> => {
+    const termino = texto.trim().replace(/\bgym\b/gi, "gimnasio");
+    if (termino.length < 2 || termino.length > 100 || !/[\p{L}\p{N}]/u.test(termino)) {
+      throw new ConvexError("Escribe entre 2 y 100 caracteres para buscar.");
+    }
+    await ctx.runQuery(internal.imagenes.consultarPictogramaGuardado, {});
+    const datos = await consultarArasaac(`search/${encodeURIComponent(termino)}`);
+    if (datos === null) return [];
+    if (!Array.isArray(datos)) throw new ConvexError("ARASAAC devolvió una respuesta inesperada.");
+
+    const resultados = new Map<string, ResultadoArasaac>();
+    for (const item of datos) {
+      const pictograma = leerPictograma(item);
+      if (pictograma && !resultados.has(pictograma.arasaacId)) {
+        resultados.set(pictograma.arasaacId, pictograma);
+      }
+      if (resultados.size === 24) break;
+    }
+    return [...resultados.values()];
+  },
+});
+
+export const importarPictograma = action({
+  args: { arasaacId: v.string() },
+  returns: imagenValidator,
+  handler: async (ctx, { arasaacId }): Promise<ImagenArasaac> => {
+    if (!/^[1-9]\d{0,14}$/.test(arasaacId)) throw new ConvexError("Pictograma no válido.");
+    const existente = await ctx.runQuery(internal.imagenes.consultarPictogramaGuardado, { arasaacId });
+    if (existente) return existente;
+
+    const pictograma = leerPictograma(await consultarArasaac(arasaacId));
+    if (pictograma?.arasaacId !== arasaacId) {
+      throw new ConvexError("No se encontró el pictograma elegido.");
+    }
+    return await ctx.runMutation(internal.imagenes.registrarPictogramaArasaac, { pictograma });
   },
 });

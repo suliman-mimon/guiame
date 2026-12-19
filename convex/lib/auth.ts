@@ -58,6 +58,18 @@ export async function requireSelfEstudiante(
   return current.estudiante;
 }
 
+export async function estudianteConPermisoCrearTareas(
+  ctx: QueryCtx | MutationCtx,
+) {
+  const estudiante = await requireSelfEstudiante(ctx);
+  const cuenta = await ctx.db.get("users", estudiante.userId);
+  const configuracion = await ctx.db.query("configuracionesVisuales")
+    .withIndex("by_estudiante", (q) => q.eq("estudianteId", estudiante._id))
+    .unique();
+  return cuenta && cuenta.estadoCuenta !== "inactivo" &&
+    configuracion?.permiteCrearTareas ? estudiante : null;
+}
+
 // Un tutor puede ver a un alumno si tiene un vínculo directo con él o lo
 // supervisa a través de alguna de sus clases (en cualquier curso
 // académico). El administrador puede ver a cualquier alumno.
