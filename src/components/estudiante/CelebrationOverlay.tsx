@@ -73,17 +73,17 @@ export default function CelebrationOverlay({
   }, [onDismiss]);
 
   return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-alumno-fondo px-3 py-4 sm:px-8 sm:py-6">
+    <div className="absolute inset-0 z-30 flex flex-col overflow-hidden bg-alumno-fondo px-3 py-3 sm:px-8 sm:py-5">
       <section
         aria-describedby="celebration-description"
         aria-labelledby="celebration-title"
         aria-modal="true"
-        className="w-full text-center"
+        className="flex h-full min-h-0 w-full flex-col justify-between text-center"
         role="dialog"
       >
-        <div className="mb-4 flex justify-start">
+        <div className="flex shrink-0 justify-start">
           <button
-            className="boton-alumno inline-flex min-h-16 items-center gap-3 rounded-2xl bg-alumno-primario px-6 text-xl font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+            className="boton-alumno inline-flex min-h-12 items-center gap-3 rounded-2xl bg-alumno-primario px-4 text-base font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
             onClick={onDismiss}
             ref={returnButtonRef}
             type="button"
@@ -105,13 +105,13 @@ export default function CelebrationOverlay({
           </button>
         </div>
 
-        <div className="mx-auto max-w-[600px]">
+        <div className="mx-auto flex min-h-0 w-full max-w-[600px] flex-1 flex-col items-center justify-center gap-3 overflow-hidden py-2">
           <div
             aria-hidden="true"
-            className="mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-alumno-acento/20"
+            className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-alumno-acento/20 sm:h-32 sm:w-32"
           >
             <svg
-              className="h-24 w-24 motion-safe:animate-[celebrar-alumno_650ms_ease-out_both] motion-reduce:hidden"
+              className="h-16 w-16 motion-safe:animate-[celebrar-alumno_650ms_ease-out_both] motion-reduce:hidden sm:h-20 sm:w-20"
               viewBox="0 0 96 96"
               fill="none"
               strokeLinecap="round"
@@ -129,7 +129,7 @@ export default function CelebrationOverlay({
               <circle cx="67" cy="62" r="3" fill="var(--alumno-primario)" />
             </svg>
             <svg
-              className="hidden h-20 w-20 motion-reduce:block"
+              className="hidden h-14 w-14 motion-reduce:block sm:h-16 sm:w-16"
               viewBox="0 0 24 24"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -143,29 +143,31 @@ export default function CelebrationOverlay({
             </svg>
           </div>
 
-          <h2
-            className="mt-5 text-4xl font-bold tracking-tight text-alumno-texto sm:text-5xl"
-            id="celebration-title"
-          >
-            ¡Muy bien!
-          </h2>
-          <p
-            className="mt-4 text-xl leading-8 text-alumno-texto-secundario sm:text-2xl"
-            id="celebration-description"
-          >
-            Has terminado {completionText}.
-          </p>
+          <div>
+            <h2
+              className="text-3xl font-bold tracking-tight text-alumno-texto sm:text-4xl"
+              id="celebration-title"
+            >
+              ¡Muy bien!
+            </h2>
+            <p
+              className="mt-1.5 text-lg leading-snug text-alumno-texto-secundario sm:text-xl"
+              id="celebration-description"
+            >
+              Has terminado {completionText}.
+            </p>
+          </div>
 
           {next ? (
-            <div className="mt-7 text-left">
-              <p className="mb-2 text-lg font-bold text-alumno-texto-suave">
+            <div className="w-full text-left">
+              <p className="mb-1.5 text-base font-bold text-alumno-texto-suave">
                 Lo siguiente
               </p>
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-alumno-primario bg-alumno-superficie p-3">
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-alumno-primario bg-alumno-superficie p-2.5 sm:p-3">
                 {pictogramaSiguiente ? (
                   <img
                     alt=""
-                    className="h-14 w-14 shrink-0 rounded-xl bg-white object-contain p-1"
+                    className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 sm:h-14 sm:w-14"
                     height={56}
                     src={pictogramaSiguiente.url}
                     width={56}
@@ -173,24 +175,24 @@ export default function CelebrationOverlay({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="h-14 w-14 shrink-0 rounded-xl bg-alumno-superficie-hecha"
+                    className="h-12 w-12 shrink-0 rounded-xl bg-alumno-superficie-hecha sm:h-14 sm:w-14"
                   />
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-lg font-bold text-alumno-texto sm:text-xl">
+                    <p className="truncate text-base font-bold text-alumno-texto sm:text-lg">
                       {next.title}
                     </p>
-                    <span className="shrink-0 rounded-full bg-alumno-acento px-3 py-1 text-base font-bold text-alumno-texto">
+                    <span className="shrink-0 rounded-full bg-alumno-acento px-2.5 py-0.5 text-xs font-bold text-alumno-sobre-acento sm:text-sm">
                       Siguiente
                     </span>
                   </div>
-                  <p className="mt-1 text-alumno-texto-suave">
+                  <p className="mt-0.5 text-sm text-alumno-texto-suave sm:text-base">
                     {next.startTime}
                   </p>
                 </div>
                 <button
-                  className="boton-alumno flex min-h-14 shrink-0 items-center gap-2 rounded-xl bg-alumno-primario px-4 text-lg font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-5"
+                  className="boton-alumno flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-alumno-primario px-4 text-base font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-5 sm:text-lg"
                   onClick={onStartNext}
                   ref={startNextButtonRef}
                   type="button"
@@ -207,35 +209,35 @@ export default function CelebrationOverlay({
               </div>
             </div>
           ) : (
-            <p className="mt-6 text-xl font-semibold text-alumno-primario">
+            <p className="text-lg font-semibold text-alumno-primario sm:text-xl">
               ¡Has completado todas tus actividades de hoy!
             </p>
           )}
+        </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {permiteAnimo && (
-              <Link
-                className="boton-alumno inline-flex min-h-16 items-center gap-3 rounded-2xl border-2 border-alumno-primario bg-alumno-superficie px-7 text-xl font-bold text-alumno-primario transition hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
-                href="/hoy/animo"
-                ref={animoLinkRef}
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 pb-1">
+          {permiteAnimo && (
+            <Link
+              className="boton-alumno inline-flex min-h-12 items-center gap-3 rounded-2xl border-2 border-alumno-primario bg-alumno-superficie px-6 text-lg font-bold text-alumno-primario transition hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:text-xl"
+              href="/hoy/animo"
+              ref={animoLinkRef}
+            >
+              <svg
+                aria-hidden="true"
+                className="h-6 w-6 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
               >
-                <svg
-                  aria-hidden="true"
-                  className="h-6 w-6 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
-                </svg>
-                ¿Cómo me siento?
-              </Link>
-            )}
-          </div>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
+              </svg>
+              ¿Cómo me siento?
+            </Link>
+          )}
         </div>
       </section>
     </div>

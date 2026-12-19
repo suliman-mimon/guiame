@@ -5,10 +5,12 @@ import { useTema } from "@/components/TemaProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useConvexAuth, useQuery } from "convex/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { usePictogramas } from "@/components/estudiante/pictogramas";
+import PaginacionAlumno from "./PaginacionAlumno";
+import { useGridPageSize } from "./useGridPageSize";
 
 type WeekActivity = {
   id: Id<"realizaciones">;
@@ -192,6 +194,23 @@ export default function AgendaSemana({
   const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
   
   const [lunes, setLunes] = useState(() => obtenerLunesSemana(fechaInicial));
+  const [paginaDias, setPaginaDias] = useState(0);
+  const semanaContainerRef = useRef<HTMLDivElement>(null);
+  const { cols: diasPorPagina, rows: filasActividades } = useGridPageSize(
+    semanaContainerRef,
+    {
+      minCellWidthRem: 8,
+      minCellHeightRem: 4.5,
+      gapPx: 10,
+      minCols: 1,
+      maxCols: 7,
+      minRows: 3,
+      maxRows: 10,
+      defaultCols: 7,
+      defaultRows: 5,
+    },
+  );
+  const maxActividadesVisibles = Math.max(2, filasActividades - 2);
 
   const config = useQuery(
     api.configuracionesVisuales.miConfiguracion,
@@ -299,14 +318,23 @@ export default function AgendaSemana({
   }
 
   const domingo = diasSemana[6] ?? cambiarDia(lunes, 6);
+  const totalPaginasDias = Math.max(1, Math.ceil(diasSemana.length / diasPorPagina));
+  const paginaDiasActual = Math.min(paginaDias, totalPaginasDias - 1);
+  const diasVisibles = diasSemana.slice(
+    paginaDiasActual * diasPorPagina,
+    (paginaDiasActual + 1) * diasPorPagina,
+  );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="mb-4 flex shrink-0 items-center justify-between gap-4">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+      <header className="mb-2 flex shrink-0 items-center justify-between gap-3 sm:mb-3">
         <button
           aria-label="Ver la semana anterior"
           className="boton-alumno flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-alumno-borde bg-alumno-superficie text-alumno-texto transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
-          onClick={() => setLunes((current) => cambiarDia(current, -7))}
+          onClick={() => {
+            setLunes((current) => cambiarDia(current, -7));
+            setPaginaDias(0);
+          }}
           type="button"
         >
           <svg
@@ -323,13 +351,13 @@ export default function AgendaSemana({
           </svg>
         </button>
 
-        <div className="text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight text-alumno-texto sm:text-4xl">
+        <div className="min-w-0 text-center">
+          <h1 className="text-2xl font-extrabold tracking-tight text-alumno-texto sm:text-4xl">
             Mi semana
           </h1>
           <p
             aria-live="polite"
-            className="mt-1 text-base font-medium text-alumno-texto-suave"
+            className="mt-0.5 text-sm font-medium text-alumno-texto-suave sm:text-base"
           >
             {formatWeekRange(lunes, domingo)}
           </p>
@@ -338,7 +366,10 @@ export default function AgendaSemana({
         <button
           aria-label="Ver la semana siguiente"
           className="boton-alumno flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-alumno-borde bg-alumno-superficie text-alumno-texto transition hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
-          onClick={() => setLunes((current) => cambiarDia(current, 7))}
+          onClick={() => {
+            setLunes((current) => cambiarDia(current, 7));
+            setPaginaDias(0);
+          }}
           type="button"
         >
           <svg
@@ -356,19 +387,30 @@ export default function AgendaSemana({
         </button>
       </header>
 
-      <p className="mb-3 shrink-0 text-base font-medium text-alumno-texto-suave sm:text-lg">
+      <p className="mb-2 shrink-0 text-sm font-medium text-alumno-texto-suave sm:text-base">
         Toca un día para verlo entero.
       </p>
 
-      <div className="min-h-0 flex-1 overflow-x-auto pb-1">
+      <div
+        ref={semanaContainerRef}
+        className="min-h-0 flex-1 overflow-hidden pb-1"
+      >
         <ul
           aria-label="Días de la semana"
-          className="grid gap-2.5 sm:h-full sm:min-w-[780px] sm:grid-cols-7"
+          className="grid h-full gap-2.5"
+          style={{
+            gridTemplateColumns: `repeat(${diasVisibles.length}, minmax(0, 1fr))`,
+          }}
         >
-          {diasSemana.map((day) => {
+          {diasVisibles.map((day) => {
             const { shortWeekday, dayNumber, fullLabel } = getDayMeta(day);
             const isToday = day === fechaInicial;
             const dayActivities = activitiesByDay.get(day) ?? [];
+            const hayMas = dayActivities.length > maxActividadesVisibles;
+            const actividadesMostradas = hayMas
+              ? dayActivities.slice(0, Math.max(1, maxActividadesVisibles - 1))
+              : dayActivities;
+            const restantes = dayActivities.length - actividadesMostradas.length;
 
             return (
               <li className="flex min-h-0" key={day}>
@@ -383,44 +425,44 @@ export default function AgendaSemana({
                             : "actividades"
                         }`
                   }`}
-                  className={`flex min-h-0 w-full flex-col rounded-2xl border-2 p-2.5 transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
+                  className={`flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border-2 p-2 transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
                     isToday
                       ? "border-alumno-primario bg-alumno-superficie"
                       : "border-alumno-borde bg-alumno-superficie hover:border-alumno-primario/60"
                   }`}
                   href={`/hoy?fecha=${day}`}
                 >
-                  <div className={`mb-3 shrink-0 rounded-xl p-2 text-center ${isToday ? "bg-alumno-primario text-alumno-sobre-primario" : "text-alumno-texto"}`}>
+                  <div className={`mb-2 shrink-0 rounded-xl p-1.5 text-center ${isToday ? "bg-alumno-primario text-alumno-sobre-primario" : "text-alumno-texto"}`}>
                     <p
                       className="text-base font-extrabold leading-tight"
                     >
                       {isToday ? "Hoy" : shortWeekday}
                     </p>
-                    <p className="mt-0.5 text-base font-medium">
+                    <p className="mt-0.5 text-sm font-medium">
                       {isToday ? `${shortWeekday} ${dayNumber}` : dayNumber}
                     </p>
                   </div>
 
                   {dayActivities.length === 0 ? (
-                    <p className="mt-2 px-1 text-center text-base font-medium leading-snug text-alumno-texto-apagado">
+                    <p className="mt-2 px-1 text-center text-sm font-medium leading-snug text-alumno-texto-apagado">
                       Sin actividades
                     </p>
                   ) : (
-                    <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-                      {dayActivities.map((activity) => {
+                    <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden">
+                      {actividadesMostradas.map((activity) => {
                         const isDone = activity.status === "completed";
                         return (
                           <li
-                            className={`flex items-center gap-2 rounded-xl px-2 py-2 ${
+                            className={`flex shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 ${
                               isToday
-                                ? "bg-alumno-superficie"
+                                ? "bg-alumno-superficie-hecha"
                                 : "bg-alumno-fondo"
                             }`}
                             key={activity.id}
                             title={activity.title}
                           >
                             {mostrarPictograma && <span
-                              className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${
+                              className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
                                 isDone
                                   ? "bg-alumno-primario/15 text-alumno-primario"
                                   : "bg-alumno-superficie-hecha text-alumno-texto"
@@ -429,7 +471,7 @@ export default function AgendaSemana({
                               {pictogramas.get(activity.imagenId) ? (
                                 <img
                                   alt=""
-                                  className="size-10 rounded-lg bg-white object-contain p-0.5"
+                                  className="size-9 rounded-lg bg-white object-contain p-0.5"
                                   height={28}
                                   src={pictogramas.get(activity.imagenId)!.url}
                                   width={28}
@@ -438,13 +480,22 @@ export default function AgendaSemana({
                                 <ActivityIcon completed={isDone} />
                               )}
                             </span>}
-                            {!mostrarPictograma && <span className="min-w-0 break-words text-base font-bold">{activity.title}</span>}
-                            <span className="text-base font-extrabold tabular-nums text-alumno-texto">
+                            {!mostrarPictograma && (
+                              <span className="min-w-0 flex-1 truncate text-sm">
+                                {activity.title}
+                              </span>
+                            )}
+                            <span className="text-sm font-extrabold tabular-nums text-alumno-texto sm:text-base">
                               {activity.startTimeLabel}
                             </span>
                           </li>
                         );
                       })}
+                      {restantes > 0 && (
+                        <li className="mt-auto shrink-0 rounded-xl bg-alumno-acento px-2 py-1 text-center text-xs font-bold text-alumno-sobre-acento sm:text-sm">
+                          +{restantes} más
+                        </li>
+                      )}
                     </ul>
                   )}
                 </Link>
@@ -453,6 +504,13 @@ export default function AgendaSemana({
           })}
         </ul>
       </div>
+
+      <PaginacionAlumno
+        pagina={paginaDiasActual}
+        totalPaginas={totalPaginasDias}
+        onCambiar={setPaginaDias}
+        etiqueta="Páginas de días de la semana"
+      />
     </div>
   );
 }

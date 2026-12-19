@@ -24,7 +24,7 @@ export default function AnimoPage() {
   const fechaHoy = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
   return (
-    <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-6 py-6 sm:px-8">
+    <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-alumno-fondo px-3 py-3 sm:px-8 sm:py-5">
       <EstadoAnimo fechaHoy={fechaHoy} />
     </main>
   );

@@ -53,12 +53,12 @@ function Pictogram({
   pictogram: ActivityStep["pictogram"];
 }) {
   return (
-    <figure className="flex h-full min-h-56 w-full max-w-[360px] flex-col items-center justify-center gap-3">
-      <div className="flex min-h-56 w-full items-center justify-center rounded-[28px] bg-alumno-lateral p-5">
+    <figure className="flex max-h-full min-h-0 w-full max-w-[340px] flex-col items-center justify-center gap-1.5">
+      <div className="flex min-h-0 w-full items-center justify-center rounded-[24px] bg-alumno-lateral p-3 sm:p-4">
           {pictogram ? (
             <Image
               alt={pictogram.alt}
-              className="h-auto max-h-[280px] w-full max-w-[280px] object-contain"
+              className="max-h-[32dvh] w-auto max-w-[260px] object-contain"
               height={500}
               loading="eager"
               src={pictogram.url}
@@ -66,7 +66,7 @@ function Pictogram({
               width={500}
             />
           ) : (
-            <p className="text-center text-lg font-semibold text-alumno-texto-suave">
+            <p className="py-6 text-center text-base font-semibold text-alumno-texto-suave sm:text-lg">
               No se pudo cargar el pictograma de este paso.
             </p>
           )}
@@ -92,7 +92,7 @@ function VideoPlaceholder({ src }: { src: string | null }) {
     return (
       <video
         aria-label="Vídeo con la instrucción del paso"
-        className="aspect-video w-full max-w-[520px] rounded-2xl bg-black"
+        className="aspect-video max-h-[34dvh] w-auto max-w-full rounded-2xl bg-black"
         controls
         src={src}
       >
@@ -102,16 +102,16 @@ function VideoPlaceholder({ src }: { src: string | null }) {
   }
 
   return (
-    <div className="flex aspect-video w-full max-w-[520px] flex-col items-center justify-center rounded-2xl bg-alumno-primario-hover px-6 text-center text-alumno-sobre-primario">
+    <div className="flex aspect-video max-h-[34dvh] w-full max-w-[460px] flex-col items-center justify-center rounded-2xl bg-alumno-primario-hover px-5 py-3 text-center text-alumno-sobre-primario">
       <Image
         alt="Pictograma de vídeo"
-        className="mb-4 h-16 w-16 rounded-full bg-alumno-superficie object-contain p-2"
+        className="mb-2 h-12 w-12 rounded-full bg-alumno-superficie object-contain p-2 sm:h-14 sm:w-14"
         height={64}
         src="https://api.arasaac.org/v1/pictograms/38207?download=false"
         width={64}
       />
-      <p className="text-lg font-bold">Vídeo no disponible</p>
-      <p className="mt-2 text-base text-alumno-sobre-primario/75">
+      <p className="text-base font-bold sm:text-lg">Vídeo no disponible</p>
+      <p className="mt-1 text-xs text-alumno-sobre-primario/75 sm:text-sm">
         Aún no se ha añadido un vídeo para este paso.
       </p>
     </div>
@@ -169,7 +169,7 @@ function AudioPlayer({ text, src }: { text: string; src: string | null }) {
         <div className="flex items-center gap-4 rounded-2xl border-2 border-alumno-borde bg-alumno-superficie p-4">
         <button
           aria-label={isSpeaking ? "Detener audio" : "Escuchar instrucción"}
-          className="boton-alumno flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alumno-primario px-2 text-center text-sm font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alumno-primario px-2 text-center text-sm font-bold text-alumno-sobre-primario transition hover:bg-alumno-primario-hover focus:outline-none focus:ring-4 focus:ring-alumno-primario/20"
           onClick={toggleSpeech}
           type="button"
         >
@@ -190,12 +190,12 @@ function AudioPlayer({ text, src }: { text: string; src: string | null }) {
             ),
           )}
         </div>
-        <span className="shrink-0 text-base font-bold text-alumno-texto-secundario">
+        <span className="shrink-0 text-sm font-bold text-alumno-texto-secundario">
           {isSpeaking ? "Reproduciendo" : "Audio"}
         </span>
         </div>
       )}
-      <p className="mt-3 text-center text-lg text-alumno-texto-suave">
+      <p className="mt-3 text-center text-sm text-alumno-texto-suave">
         {src
           ? "Escucha el audio de este paso."
           : isSpeaking
@@ -203,7 +203,7 @@ function AudioPlayer({ text, src }: { text: string; src: string | null }) {
             : "Pulsa el altavoz para escuchar."}
       </p>
       {!src && audioError && (
-        <p className="mt-2 text-center text-lg font-semibold text-alerta" role="alert">
+        <p className="mt-2 text-center text-sm font-semibold text-alerta" role="alert">
           {audioError}
         </p>
       )}
@@ -241,7 +241,23 @@ export default function StepByStepView({
   );
   const pictogramas = usePictogramas([selectedStep?.imagenId, detail?.imagenId]);
   const finishMutation = useMutation(api.realizaciones.terminar);
-  const { mostrarCuentaAtras } = useTema();
+  const {
+    mostrarCuentaAtras,
+    mostrarPictograma,
+    mostrarTexto,
+    mostrarVideo,
+    mostrarAudio,
+  } = useTema();
+  const availableFormats = useMemo(
+    () =>
+      FORMATS.filter((item) => {
+        if (item.id === "pictograma") return mostrarPictograma;
+        if (item.id === "video") return mostrarVideo;
+        if (item.id === "audio") return mostrarAudio;
+        return mostrarTexto;
+      }),
+    [mostrarPictograma, mostrarVideo, mostrarAudio, mostrarTexto],
+  );
   const [format, setFormat] = useState<Format>("pictograma");
   const [isSaving, setIsSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -278,8 +294,16 @@ export default function StepByStepView({
     (isAuthenticated && mediaFileId !== undefined && mediaUrl === undefined);
 
   useEffect(() => {
-    if (step) setFormat(step.initialFormat);
-  }, [stepNumber, step?.initialFormat]);
+    if (!step) return;
+    const preferred = availableFormats.some((item) => item.id === step.initialFormat)
+      ? step.initialFormat
+      : (availableFormats[0]?.id ?? "literal");
+    setFormat(preferred);
+  }, [stepNumber, step?.initialFormat, availableFormats]);
+
+  const activeFormat: Format = availableFormats.some((item) => item.id === format)
+    ? format
+    : (availableFormats[0]?.id ?? "literal");
 
   async function finishActivity() {
     if (stepNumber !== totalSteps) {
@@ -309,7 +333,7 @@ export default function StepByStepView({
 
   if (isLoading) {
     return (
-      <p className="flex h-dvh items-center justify-center text-xl text-alumno-texto-suave" role="status">
+      <p className="flex h-full items-center justify-center text-xl text-alumno-texto-suave" role="status">
         Cargando el paso…
       </p>
     );
@@ -317,7 +341,7 @@ export default function StepByStepView({
 
   if (!isAuthenticated) {
     return (
-      <p className="flex h-dvh items-center justify-center text-xl text-alumno-texto-suave" role="alert">
+      <p className="flex h-full items-center justify-center text-xl text-alumno-texto-suave" role="alert">
         Inicia sesión con una cuenta de estudiante para ver este paso.
       </p>
     );
@@ -331,12 +355,12 @@ export default function StepByStepView({
           ? "Esta actividad todavía no tiene pasos disponibles."
           : "Este paso no existe o no está disponible.";
     return (
-      <div className="flex h-dvh flex-col items-center justify-center gap-5 bg-alumno-fondo px-6 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-5 bg-alumno-fondo px-6 text-center">
         <p className="text-xl font-semibold text-alumno-texto" role="alert">
           {unavailableMessage}
         </p>
         <Link
-          className="boton-alumno inline-flex min-h-16 items-center gap-2 rounded-xl bg-alumno-primario px-6 text-xl font-bold text-alumno-sobre-primario"
+          className="rounded-xl bg-alumno-primario px-6 py-3 font-bold text-alumno-sobre-primario"
           href="/hoy"
         >
           <IconoAccion nombre="volver" /> Volver a hoy
@@ -349,7 +373,7 @@ export default function StepByStepView({
       <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-alumno-fondo px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[1fr_minmax(0,2fr)_1fr]">
           <Link
-            className="boton-alumno col-start-1 row-start-1 inline-flex min-h-16 w-fit items-center gap-2 rounded-xl border-2 border-alumno-borde bg-alumno-superficie px-4 text-lg font-bold text-alumno-texto hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-5 sm:text-xl"
+            className="boton-alumno col-start-1 row-start-1 inline-flex min-h-12 w-fit items-center gap-2 rounded-xl border-2 border-alumno-borde bg-alumno-superficie px-3 text-sm font-bold text-alumno-texto hover:border-alumno-primario focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-5 sm:text-base"
             href="/hoy"
           >
             <span aria-hidden="true" className="text-2xl leading-none">
@@ -358,12 +382,11 @@ export default function StepByStepView({
             Volver a hoy
           </Link>
 
-          {/* Columna explícita: sin ella, la rejilla coloca el título antes que «Volver a hoy». */}
           <div className="col-span-2 row-start-2 text-center sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <h1 className="text-lg font-extrabold leading-tight text-alumno-texto sm:text-2xl">
               {activityTitle}
             </h1>
-            <p className="text-base text-alumno-texto-suave sm:text-lg">
+            <p className="text-sm text-alumno-texto-suave sm:text-base">
               {schedule}
             </p>
             {mostrarCuentaAtras && detail?.hInicioReal !== undefined && detail.hFinReal === undefined && (
@@ -371,7 +394,7 @@ export default function StepByStepView({
             )}
           </div>
 
-          <span className="col-start-2 row-start-1 justify-self-end whitespace-nowrap rounded-xl bg-alumno-acento/20 px-3 py-3 text-base font-extrabold text-alumno-texto sm:col-start-3 sm:px-5 sm:text-xl">
+          <span className="col-start-2 row-start-1 justify-self-end whitespace-nowrap rounded-xl bg-alumno-acento/20 px-3 py-2.5 text-sm font-extrabold text-alumno-texto sm:col-start-3 sm:px-5 sm:text-base">
             Paso {stepNumber} de {totalSteps}
           </span>
         </header>
@@ -399,14 +422,14 @@ export default function StepByStepView({
 
         <section
           aria-label={`Paso ${stepNumber}: ${step.title}`}
-          className="mx-auto grid min-h-0 w-full max-w-3xl flex-1 content-center gap-3 overflow-y-auto py-4 text-center"
+          className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-center gap-2 overflow-hidden py-2 text-center sm:gap-3"
         >
-          {format !== "literal" && <div className="flex items-center justify-center">
-            {format === "pictograma" && (
+          {activeFormat !== "literal" && <div className="flex min-h-0 w-full items-center justify-center">
+            {activeFormat === "pictograma" && (
               <Pictogram pictogram={step.pictogram} />
             )}
-            {format === "video" && <VideoPlaceholder src={step.videoUrl} />}
-            {format === "audio" && (
+            {activeFormat === "video" && <VideoPlaceholder src={step.videoUrl} />}
+            {activeFormat === "audio" && (
               <AudioPlayer
                 src={step.audioUrl}
                 text={`${step.title}. ${step.description}`}
@@ -414,55 +437,62 @@ export default function StepByStepView({
             )}
           </div>}
 
-          <div className="flex flex-col items-center">
-            <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-4xl lg:text-[42px]">
+          <div className="flex shrink-0 flex-col items-center">
+            <h2
+              className={`line-clamp-3 text-2xl font-extrabold leading-tight tracking-tight text-alumno-texto sm:text-3xl lg:text-4xl ${
+                mostrarTexto ||
+                activeFormat === "literal" ||
+                (activeFormat === "pictograma" && !step.pictogram)
+                  ? ""
+                  : "sr-only"
+              }`}
+            >
               {step.title}
             </h2>
-            {format === "literal" && step.description && (
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-alumno-texto-suave sm:text-xl">
+            {activeFormat === "literal" && step.description && (
+              <p className="mt-2 line-clamp-4 max-w-xl text-base leading-relaxed text-alumno-texto-suave sm:text-lg">
                 {step.description}
               </p>
             )}
           </div>
         </section>
 
-        <footer className="flex shrink-0 flex-col gap-3 border-t border-alumno-borde pt-3 lg:flex-row lg:items-end lg:justify-between">
-          {/* GM-92 · Los formatos se ven siempre, sin desplegar. */}
-          <div className="flex min-w-0 flex-col gap-2">
-            <p id="formato-de-la-tarea" className="flex items-center gap-2 text-lg font-bold text-alumno-texto">
-              <IconoAccion nombre="imagen" /> Cambiar formato
-            </p>
+        <footer className="flex shrink-0 flex-col gap-2 border-t border-alumno-borde pt-2 sm:gap-3 sm:pt-3 lg:flex-row lg:items-center lg:justify-between">
+          {availableFormats.length > 1 ? (
             <div
-              aria-labelledby="formato-de-la-tarea"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+              aria-label="Formato de la tarea"
+              className="flex flex-wrap gap-1.5 sm:gap-2"
               role="group"
             >
-              {FORMATS.map((item) => {
-                const isSelected = format === item.id;
+              {availableFormats.map((item) => {
+                const isSelected = activeFormat === item.id;
                 return (
                   <button
                     aria-pressed={isSelected}
-                    className={`boton-alumno flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 px-3 text-lg font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-4 sm:text-xl ${
+                    className={`boton-alumno flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 text-xs font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-12 sm:px-3.5 sm:text-sm ${
                       isSelected
-                        ? "border-alumno-acento bg-alumno-acento text-alumno-texto"
+                        ? "border-alumno-acento bg-alumno-acento text-alumno-sobre-acento"
                         : "border-alumno-primario bg-alumno-superficie text-alumno-primario hover:bg-alumno-superficie-hecha"
                     }`}
                     key={item.id}
                     onClick={() => setFormat(item.id)}
                     type="button"
                   >
-                    <IconoAccion nombre={item.icono} /><span>{item.label}</span>
+                    <IconoAccion nombre={item.icono} />
+                    <span>{item.label}</span>
                     {isSelected && <span aria-hidden="true">✓</span>}
                   </button>
                 );
               })}
             </div>
-          </div>
+          ) : (
+            <div />
+          )}
 
           <div className="flex shrink-0 flex-wrap justify-end gap-2 sm:gap-3">
             {stepNumber > 1 && (
               <Link
-                className="boton-alumno inline-flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 border-alumno-primario bg-alumno-superficie px-5 text-lg font-bold text-alumno-primario hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-6 sm:text-xl"
+                className="boton-alumno inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-alumno-primario bg-alumno-superficie px-4 text-sm font-bold text-alumno-primario hover:bg-alumno-superficie-hecha focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-6 sm:text-base"
                 href={previousStepHref}
               >
                 <IconoAccion nombre="volver" />
@@ -470,9 +500,9 @@ export default function StepByStepView({
               </Link>
             )}
             <button
-              className={`boton-alumno inline-flex min-h-16 items-center justify-center gap-2 rounded-xl px-6 text-lg font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:px-8 sm:text-xl ${
+              className={`boton-alumno inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 sm:min-h-14 sm:px-8 sm:text-base ${
                 stepNumber === totalSteps
-                  ? "bg-alumno-acento text-alumno-texto hover:bg-alumno-acento/90"
+                  ? "bg-alumno-acento text-alumno-sobre-acento hover:bg-alumno-acento/90"
                   : "bg-alumno-primario text-alumno-sobre-primario hover:bg-alumno-primario-hover"
               }`}
               disabled={isSaving}
@@ -488,7 +518,7 @@ export default function StepByStepView({
             </button>
           </div>
           {actionError && (
-            <p className="text-lg font-semibold text-alerta" role="alert">
+            <p className="text-sm font-semibold text-alerta" role="alert">
               {actionError}
             </p>
           )}
