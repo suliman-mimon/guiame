@@ -61,11 +61,14 @@ const configuracionVisualFields = {
 const configuracionVisualValidator = v.object(configuracionVisualFields);
 
 function aCampos(doc: Doc<"configuracionesVisuales">) {
+  const aspecto = doc.aspectoBotones ?? ASPECTO_BOTONES_PREDETERMINADO;
+  const tamano = aspecto.tamano === "gigante" ? "grande" : aspecto.tamano;
+
   return {
     estudianteId: doc.estudianteId,
     paletaColor: doc.paletaColor,
     escalaLetra: doc.escalaLetra === "muy_grande" ? "grande" as const : doc.escalaLetra,
-    aspectoBotones: doc.aspectoBotones ?? ASPECTO_BOTONES_PREDETERMINADO,
+    aspectoBotones: { tamano, forma: aspecto.forma },
     mostrarCuentaAtras: doc.mostrarCuentaAtras ?? false,
     mostrarPictograma: doc.mostrarPictograma,
     mostrarTexto: doc.mostrarTexto,

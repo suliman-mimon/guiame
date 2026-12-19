@@ -10,7 +10,7 @@ import { FORMAS_BOTONES, TAMANOS_BOTONES } from "@/lib/aspectoBotones";
 const opcion =
   "flex min-h-16 min-w-0 items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-lg font-bold aria-pressed:border-alumno-primario aria-pressed:bg-alumno-primario aria-pressed:text-alumno-sobre-primario border-alumno-borde-campo bg-alumno-superficie text-alumno-texto";
 
-const alturaMuestra = { normal: "h-16", grande: "h-20", gigante: "h-24" };
+const alturaMuestra = { pequeno: "h-14", normal: "h-16", grande: "h-20" };
 
 export default function PreferenciasBotones() {
   const { aspectoBotones } = useTema();

@@ -312,11 +312,19 @@ test("gym y gimnasio ofrecen pictogramas de ejercicio del catálogo", () => {
 test("el aspecto de los botones es individual y conserva los permisos existentes", async (t) => {
   const { contexto, datos } = preparar(t);
   const ctx = contexto("alumna");
-  const aspectoBotones = { tamano: "gigante", forma: "redondeada" };
+  const aspectoBotones = { tamano: "pequeno", forma: "redondeada" };
 
   assert.deepEqual((await miConfiguracion._handler(ctx, {})).aspectoBotones, {
     tamano: "normal",
     forma: "actual",
+  });
+  datos.configuracionesVisuales[0].aspectoBotones = {
+    tamano: "gigante",
+    forma: "redondeada",
+  };
+  assert.deepEqual((await miConfiguracion._handler(ctx, {})).aspectoBotones, {
+    tamano: "grande",
+    forma: "redondeada",
   });
   await actualizarMisBotones._handler(ctx, { aspectoBotones });
   assert.deepEqual((await miConfiguracion._handler(ctx, {})).aspectoBotones, aspectoBotones);

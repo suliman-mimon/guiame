@@ -259,8 +259,8 @@ body {
   min-height: max(80px, 4rem);
 }
 
-[data-tamano-botones="gigante"] .boton-alumno {
-  min-height: max(96px, 4rem);
+[data-tamano-botones="pequeno"] .boton-alumno {
+  min-height: max(56px, 3.5rem);
 }
 
 [data-forma-botones="redondeada"] .boton-alumno {

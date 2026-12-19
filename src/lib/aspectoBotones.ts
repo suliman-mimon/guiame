@@ -4,9 +4,9 @@ export const ASPECTO_BOTONES_PREDETERMINADO = {
 } as const;
 
 export const TAMANOS_BOTONES = [
+  { valor: "pequeno", etiqueta: "Pequeño" },
   { valor: "normal", etiqueta: "Normal" },
   { valor: "grande", etiqueta: "Grande" },
-  { valor: "gigante", etiqueta: "Gigante" },
 ] as const;
 
 export const FORMAS_BOTONES = [
