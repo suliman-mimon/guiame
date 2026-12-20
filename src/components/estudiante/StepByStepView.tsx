@@ -53,12 +53,12 @@ function Pictogram({
   pictogram: ActivityStep["pictogram"];
 }) {
   return (
-    <figure className="flex max-h-full min-h-0 w-full max-w-[340px] flex-col items-center justify-center gap-1.5">
-      <div className="flex min-h-0 w-full items-center justify-center rounded-[24px] bg-alumno-lateral p-3 sm:p-4">
+    <figure className="flex h-full max-h-full min-h-0 w-full max-w-[340px] flex-col items-center justify-center gap-1.5">
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden rounded-[24px] bg-alumno-lateral p-3 sm:p-4">
           {pictogram ? (
             <Image
               alt={pictogram.alt}
-              className="max-h-[32dvh] w-auto max-w-[260px] object-contain"
+              className="h-auto max-h-full w-auto max-w-[260px] object-contain"
               height={500}
               loading="eager"
               src={pictogram.url}
@@ -71,7 +71,7 @@ function Pictogram({
             </p>
           )}
       </div>
-      <figcaption className="text-center text-xs text-alumno-texto-suave">
+      <figcaption className="shrink-0 text-center text-xs text-alumno-texto-suave">
         Pictogramas de Sergio Palao,{" "}
         <a
           className="underline underline-offset-2"
@@ -175,7 +175,7 @@ function AudioPlayer({ text, src }: { text: string; src: string | null }) {
         >
           <IconoAccion nombre={isSpeaking ? "cerrar" : "audio"} />
         </button>
-        <div aria-hidden="true" className="flex h-12 flex-1 items-center gap-1">
+        <div aria-hidden="true" className="flex h-12 min-w-0 flex-1 items-center gap-1 overflow-hidden">
           {[18, 30, 40, 24, 35, 44, 26, 36, 20, 32, 16, 25].map(
             (height, index) => (
               <span
@@ -424,7 +424,7 @@ export default function StepByStepView({
           aria-label={`Paso ${stepNumber}: ${step.title}`}
           className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-center gap-2 overflow-hidden py-2 text-center sm:gap-3"
         >
-          {activeFormat !== "literal" && <div className="flex min-h-0 w-full items-center justify-center">
+          {activeFormat !== "literal" && <div className="flex min-h-0 w-full flex-1 items-center justify-center">
             {activeFormat === "pictograma" && (
               <Pictogram pictogram={step.pictogram} />
             )}

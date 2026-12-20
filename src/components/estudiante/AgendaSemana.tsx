@@ -185,6 +185,9 @@ function ActivityIcon({ completed }: { completed: boolean }) {
   );
 }
 
+/** Alto mínimo (rem) de cada fila de día en la vista móvil. */
+const ALTO_FILA_REM = 5.5;
+
 export default function AgendaSemana({
   fechaInicial,
 }: {
@@ -196,7 +199,12 @@ export default function AgendaSemana({
   const [lunes, setLunes] = useState(() => obtenerLunesSemana(fechaInicial));
   const [paginaDias, setPaginaDias] = useState(0);
   const semanaContainerRef = useRef<HTMLDivElement>(null);
-  const { cols: diasPorPagina, rows: filasActividades } = useGridPageSize(
+  const {
+    cols: columnasPosibles,
+    rows: filasActividades,
+    width: anchoSemana,
+    height: altoSemana,
+  } = useGridPageSize(
     semanaContainerRef,
     {
       minCellWidthRem: 8,
@@ -235,7 +243,7 @@ export default function AgendaSemana({
       ? { inicio, fin }
       : "skip",
   );
-  const { mostrarPictograma } = useTema();
+  const { mostrarPictograma, mostrarTexto } = useTema();
   const pictogramas = usePictogramas((agenda ?? []).map((a) => a.imagenId));
 
   useEffect(() => {
@@ -318,7 +326,24 @@ export default function AgendaSemana({
   }
 
   const domingo = diasSemana[6] ?? cambiarDia(lunes, 6);
-  const totalPaginasDias = Math.max(1, Math.ceil(diasSemana.length / diasPorPagina));
+  // En pantallas estrechas (móvil) siete columnas no se leen: cada día pasa a
+  // ser una fila y se reparten en páginas según el alto disponible.
+  const modoFilas = anchoSemana > 0 && anchoSemana < 560;
+  const remPx =
+    typeof window === "undefined"
+      ? 16
+      : parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+  const filasPosibles = Math.max(
+    1,
+    Math.floor((altoSemana + 8) / (ALTO_FILA_REM * remPx + 8)),
+  );
+  const maxPorPagina = Math.min(
+    7,
+    Math.max(1, modoFilas ? filasPosibles : columnasPosibles),
+  );
+  // Páginas equilibradas: 7 días con 4 por página son 4 + 3, no 4 + 3 + 0.
+  const totalPaginasDias = Math.max(1, Math.ceil(diasSemana.length / maxPorPagina));
+  const diasPorPagina = Math.ceil(diasSemana.length / totalPaginasDias);
   const paginaDiasActual = Math.min(paginaDias, totalPaginasDias - 1);
   const diasVisibles = diasSemana.slice(
     paginaDiasActual * diasPorPagina,
@@ -395,6 +420,105 @@ export default function AgendaSemana({
         ref={semanaContainerRef}
         className="min-h-0 flex-1 overflow-hidden pb-1"
       >
+        {modoFilas ? (
+        <ul aria-label="Días de la semana" className="flex h-full flex-col gap-2">
+          {diasVisibles.map((day) => {
+            const { shortWeekday, dayNumber, fullLabel } = getDayMeta(day);
+            const isToday = day === fechaInicial;
+            const dayActivities = activitiesByDay.get(day) ?? [];
+            const hayMas = dayActivities.length > 2;
+            const mostradas = hayMas ? dayActivities.slice(0, 1) : dayActivities;
+            const restantes = dayActivities.length - mostradas.length;
+            return (
+              <li className="flex min-h-0 flex-1" key={day}>
+                <Link
+                  aria-current={isToday ? "date" : undefined}
+                  aria-label={`Ver ${isToday ? "hoy, " : ""}${fullLabel}, ${
+                    dayActivities.length === 0
+                      ? "sin actividades"
+                      : `${dayActivities.length} ${
+                          dayActivities.length === 1 ? "actividad" : "actividades"
+                        }`
+                  }`}
+                  className={`boton-alumno flex min-h-0 w-full items-center gap-3 overflow-hidden rounded-2xl border-2 p-2 transition focus:outline-none focus:ring-4 focus:ring-alumno-primario/20 ${
+                    isToday
+                      ? "border-alumno-primario bg-alumno-superficie"
+                      : "border-alumno-borde bg-alumno-superficie hover:border-alumno-primario/60"
+                  }`}
+                  href={`/hoy?fecha=${day}`}
+                >
+                  <div
+                    className={`flex w-16 shrink-0 flex-col items-center justify-center self-stretch rounded-xl p-1 text-center ${
+                      isToday
+                        ? "bg-alumno-primario text-alumno-sobre-primario"
+                        : "bg-alumno-fondo text-alumno-texto"
+                    }`}
+                  >
+                    <p className="text-base font-extrabold leading-tight">
+                      {isToday ? "Hoy" : shortWeekday}
+                    </p>
+                    <p className="text-lg font-bold leading-tight">{dayNumber}</p>
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                    {dayActivities.length === 0 ? (
+                      <p className="text-base font-medium text-alumno-texto-apagado">
+                        Sin actividades
+                      </p>
+                    ) : (
+                      mostradas.map((activity) => {
+                        const isDone = activity.status === "completed";
+                        const pictograma = pictogramas.get(activity.imagenId);
+                        return (
+                          <div
+                            className="flex min-w-0 items-center gap-2"
+                            key={activity.id}
+                            title={activity.title}
+                          >
+                            {mostrarPictograma && (
+                              <span
+                                className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
+                                  isDone
+                                    ? "bg-alumno-primario/15 text-alumno-primario"
+                                    : "bg-alumno-superficie-hecha text-alumno-texto"
+                                }`}
+                              >
+                                {pictograma ? (
+                                  <img
+                                    alt=""
+                                    className="size-9 rounded-lg bg-white object-contain p-0.5"
+                                    height={36}
+                                    src={pictograma.url}
+                                    width={36}
+                                  />
+                                ) : (
+                                  <ActivityIcon completed={isDone} />
+                                )}
+                              </span>
+                            )}
+                            {(!mostrarPictograma || mostrarTexto) && (
+                              <span className="min-w-0 flex-1 truncate text-base font-bold">
+                                {activity.title}
+                              </span>
+                            )}
+                            <span className="ms-auto shrink-0 text-base font-extrabold tabular-nums text-alumno-texto">
+                              {activity.startTimeLabel}
+                            </span>
+                          </div>
+                        );
+                      })
+                    )}
+                    {restantes > 0 && (
+                      <span className="w-fit rounded-xl bg-alumno-acento px-2 py-0.5 text-sm font-bold text-alumno-sobre-acento">
+                        +{restantes} más
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        ) : (
         <ul
           aria-label="Días de la semana"
           className="grid h-full gap-2.5"
@@ -503,6 +627,7 @@ export default function AgendaSemana({
             );
           })}
         </ul>
+        )}
       </div>
 
       <PaginacionAlumno

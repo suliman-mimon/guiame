@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTema } from "@/components/TemaProvider";
 
 type GridPageSizeOptions = {
@@ -43,44 +43,69 @@ export function useGridPageSize(
   const [size, setSize] = useState({
     cols: defaultCols,
     rows: defaultRows,
+    width: 0,
+    height: 0,
   });
 
+  // El contenedor medido suele montarse tarde (tras «Cargando…» o al abrir un
+  // paso), así que no basta con medir en el primer efecto: se vigila qué
+  // elemento hay en `ref.current` tras cada render y se mide en cuanto aparece.
+  const observado = useRef<HTMLElement | null>(null);
+  const observador = useRef<ResizeObserver | null>(null);
+  const recalcularRef = useRef<() => void>(() => {});
+
+  recalcularRef.current = () => {
+    const el = ref.current;
+    if (!el) return;
+    const width = el.clientWidth;
+    const height = el.clientHeight;
+    if (width <= 0 || height <= 0) return;
+
+    const rootFontSize =
+      parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+    const minW = minCellWidthRem * rootFontSize;
+    const minH = minCellHeightRem * rootFontSize;
+
+    const cols = Math.min(
+      maxCols,
+      Math.max(minCols, Math.floor((width + gapPx) / (minW + gapPx))),
+    );
+    const rows = Math.min(
+      maxRows,
+      Math.max(minRows, Math.floor((height + gapPx) / (minH + gapPx))),
+    );
+
+    setSize((prev) =>
+      prev.cols === cols &&
+      prev.rows === rows &&
+      prev.width === width &&
+      prev.height === height
+        ? prev
+        : { cols, rows, width, height },
+    );
+  };
+
+  // Sin lista de dependencias a propósito: se ejecuta tras cada render y solo
+  // hace trabajo cuando el elemento medido ha cambiado.
   useEffect(() => {
     const element = ref.current;
+    if (element === observado.current) return;
+    observador.current?.disconnect();
+    observador.current = null;
+    observado.current = element;
     if (!element) return;
-
-    function recalcular() {
-      const el = ref.current;
-      if (!el) return;
-      const width = el.clientWidth;
-      const height = el.clientHeight;
-      if (width <= 0 || height <= 0) return;
-
-      const rootFontSize =
-        parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
-      const minW = minCellWidthRem * rootFontSize;
-      const minH = minCellHeightRem * rootFontSize;
-
-      const cols = Math.min(
-        maxCols,
-        Math.max(minCols, Math.floor((width + gapPx) / (minW + gapPx))),
-      );
-      const rows = Math.min(
-        maxRows,
-        Math.max(minRows, Math.floor((height + gapPx) / (minH + gapPx))),
-      );
-
-      setSize((prev) =>
-        prev.cols === cols && prev.rows === rows ? prev : { cols, rows },
-      );
-    }
-
-    recalcular();
-    const observer = new ResizeObserver(recalcular);
+    recalcularRef.current();
+    const observer = new ResizeObserver(() => recalcularRef.current());
     observer.observe(element);
-    return () => observer.disconnect();
+    observador.current = observer;
+  });
+
+  useEffect(() => () => observador.current?.disconnect(), []);
+
+  // La escala de letra cambia el valor de 1 rem: hay que volver a medir.
+  useEffect(() => {
+    recalcularRef.current();
   }, [
-    ref,
     escalaLetra,
     minCellWidthRem,
     minCellHeightRem,
@@ -95,5 +120,7 @@ export function useGridPageSize(
     cols: size.cols,
     rows: size.rows,
     pageSize: size.cols * size.rows,
+    width: size.width,
+    height: size.height,
   };
 }
