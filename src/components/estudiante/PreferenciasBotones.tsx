@@ -8,7 +8,7 @@ import { useTema, type Tema } from "@/components/TemaProvider";
 import { FORMAS_BOTONES, TAMANOS_BOTONES } from "@/lib/aspectoBotones";
 
 const opcion =
-  "flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border-2 px-3 py-1.5 text-base font-bold aria-pressed:border-alumno-primario aria-pressed:bg-alumno-primario aria-pressed:text-alumno-sobre-primario border-alumno-borde-campo bg-alumno-superficie text-alumno-texto sm:min-h-14 sm:text-lg";
+  "flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border-2 px-1.5 py-1.5 text-base font-bold sm:px-3 aria-pressed:border-alumno-primario aria-pressed:bg-alumno-primario aria-pressed:text-alumno-sobre-primario border-alumno-borde-campo bg-alumno-superficie text-alumno-texto sm:min-h-14 sm:text-lg";
 
 const alturaMuestra = { pequeno: "h-10 sm:h-12", normal: "h-12 sm:h-14", grande: "h-14 sm:h-16" };
 
